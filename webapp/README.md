@@ -297,3 +297,28 @@ This is now the default strategy (title: **S/R Breakout Scanner**). Carlos and O
 It's a web app: open the site link in any browser on your phone or computer. Bookmark it to come back.
 
 ![Ask the market](ask-market.png) ![GO / NO GO forecast](srb-go-nogo.png)
+
+## Earlier strategies are back
+
+The strategy menu now has the new strategies first (S/R breakout · 4H·1H·15M, Take Profit Carlos, Opening-range breakout). Below them, under **Earlier strategies**, are the ones the scanner started with:
+- **SMC: BOS + retest**
+- **Support & Resistance**
+- **Volume profile (trend)**
+- **Supply & Demand**
+- **SMC + S/R**
+- **All earlier strategies**
+
+Their settings are visible again in Settings. Every newer tool works with all of them:
+- Time Machine, position size and the risk check
+- Trade and price alerts
+- Ask the market
+- MT5
+
+**Optimizer:** *Optimize (walk-forward)* now tests the settings that belong to the selected strategy:
+
+| Strategy | Settings tested |
+|---|---|
+| S/R breakout | touches, zone width, SL, retest window |
+| Carlos | RR, trendline touches, push, SL buffer, trades per day |
+| ORB | RR, stop, range length, window |
+| Earlier strategies | RR, tolerance, SL, confluences, ADX |

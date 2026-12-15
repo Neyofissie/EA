@@ -324,7 +324,7 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
       <span id="srcLabel">Server</span><i class="srcdot" id="srcDot"></i><span aria-hidden="true">▾</span></button>
     <div class="tfs" id="tfs"></div>
     <label class="muted chip-l">HTF <select id="htf"></select></label>
-    <select id="strategy" title="Strategy" aria-label="Strategy"><option value="srb">S/R breakout · 4H·1H·15M</option><option value="tpc">Take Profit Carlos</option><option value="orb">Opening-range breakout</option></select>
+    <select id="strategy" title="Strategy" aria-label="Strategy"><option value="srb">S/R breakout · 4H·1H·15M</option><option value="tpc">Take Profit Carlos</option><option value="orb">Opening-range breakout</option><optgroup label="Earlier strategies"><option value="smc">SMC: BOS + retest</option><option value="sr">Support &amp; Resistance</option><option value="vp">Volume profile (trend)</option><option value="sd">Supply &amp; Demand</option><option value="both">SMC + S/R</option><option value="all">All earlier strategies</option></optgroup></select>
     <select id="source" title="Data source" aria-label="Data source" hidden>
       <option value="binance">Crypto (Binance)</option>
       <option value="twelvedata">Forex / Gold / Indices (Twelve Data)</option>
@@ -366,7 +366,7 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
         <label>Costs per trade (R) <input id="bt_cost" type="number" step="0.01" min="0" value="0.05" title="Spread + commission as a fraction of your risk. 0.05 = 5% of the stop distance."></label>
         <label>Risk per trade % <input id="bt_risk" type="number" step="0.1" min="0.1" value="1"></label>
         <button class="primary" id="bt_run">Run backtest</button>
-        <button id="bt_opt" title="Tests 432 setting combinations on the older 70% of the data and checks the best ones on the newest 30%">Optimize (walk-forward)</button>
+        <button id="bt_opt" title="Tests combinations of the current strategy's settings on the older 70% of the data and checks the best ones on the newest 30%">Optimize (walk-forward)</button>
         <span class="muted" id="bt_status"></span>
       </div>
       <div id="bt_sum"><p class="muted">Choose what to test and press <b>Run backtest</b>. It replays the strategy over past candles using your current timeframe, HTF and Settings, and checks whether each signal hit its SL or TP first.</p></div>
@@ -474,7 +474,7 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
     <label class="full">Twelve Data API key (free at twelvedata.com — needed for forex/gold)
       <input id="s_tdkey" type="password" autocomplete="off"></label>
     <div class="full muted" id="cfgState" style="font-size:12px"></div>
-    <div hidden style="display:none"><select id="s_strategy"><option value="srb">S/R breakout · 4H·1H·15M</option><option value="tpc">Take Profit Carlos</option><option value="orb">Opening-range breakout</option></select><input id="s_swing" type="number" min="1"></div>
+    <div hidden style="display:none"><select id="s_strategy"><option value="srb">S/R breakout · 4H·1H·15M</option><option value="tpc">Take Profit Carlos</option><option value="orb">Opening-range breakout</option><optgroup label="Earlier strategies"><option value="smc">SMC: BOS + retest</option><option value="sr">Support &amp; Resistance</option><option value="vp">Volume profile (trend)</option><option value="sd">Supply &amp; Demand</option><option value="both">SMC + S/R</option><option value="all">All earlier strategies</option></optgroup></select><input id="s_swing" type="number" min="1"></div>
     <div class="full" style="border-top:1px solid var(--line);padding-top:10px;color:var(--text);font-weight:600">Strategy rules · Take Profit Carlos (5M)</div>
     <div class="full muted" style="font-size:12px">Trendline (3+ bounces) breaks → BOS → institutional push (3+ same-colour or 2 big candles) → first FVG of the push makes the zone (FVG to the swing). Enter when price comes back and <b>completely fills the FVG</b>, stop just past the swing, 1:2 minimum, aim 1:3–1:5. Only inside the session kill zone, only when the 13 EMA is clean.</div>
     <label>Session kill zone (New York time)<select id="c_session"><option value="ny">New York 07:00–10:00</option><option value="london">London 02:00–05:00</option><option value="asia">Asia 20:00–00:00</option></select></label>
@@ -540,7 +540,8 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
     <label>After TP1, move SL to entry<select id="s_be"><option value="1">Yes</option><option value="0">No</option></select></label>
     <div class="full muted" style="font-size:12px">TP2 is the strategy's target (Target R:R). Carlos: never under 1:2, aim 1:3–1:5, up to 1:7.</div>
     <label>Chart view<select id="s_annot"><option value="clean">Clean: setup box, trendline, zone</option><option value="detailed">Detailed: + past signals</option></select></label>
-    <div hidden style="display:none">
+    <div style="display:contents">
+    <div class="full muted" style="font-size:12px;padding-top:6px">Settings below are for the earlier strategies (SMC, S/R, volume profile, supply &amp; demand). They don't change the S/R breakout, Carlos or ORB.</div>
     <div class="full" style="border-top:1px solid var(--line);padding-top:10px;color:var(--text);font-weight:600">SMC confluences</div>
     <label>Entry zone (POI)<select id="s_poi"><option value="level">Broken level (BOS retest)</option><option value="ob">Order block</option><option value="fvg">Fair value gap</option><option value="any">Any: level, OB or FVG</option></select></label>
     <label>Also trade CHoCH reversals<select id="s_choch"><option value="0">No</option><option value="1">Yes</option></select></label>
@@ -725,7 +726,7 @@ if ((S.v || 0) < 2){ if (S.p.alertMin === 70) S.p.alertMin = 50; S.v = 2; try { 
 if ((S.v || 0) < 3){ Object.assign(S.p, {strategy:'tpc', useHtf:false, htfPd:false, adxMin:0, ltfConfirm:false, rr:3, tp1R:2, tp3Mode:'rr', tp3R:5, tpMulti:true, be:true}); S.tf = '5m'; S.v = 3; try { localStorage.setItem('smc-scanner', JSON.stringify(S)); } catch(e){} }
 // v6: S/R breakout with 4H · 1H · 15M agreement is the default strategy, on the 15M chart
 if ((S.v || 0) < 6){ S.p.strategy = 'srb'; S.tf = '15m'; S.v = 6; try { localStorage.setItem('smc-scanner', JSON.stringify(S)); } catch(e){} }
-if (!['srb', 'tpc', 'orb'].includes(S.p.strategy)) S.p.strategy = 'srb';
+if (!['srb', 'tpc', 'orb', 'smc', 'sr', 'vp', 'sd', 'both', 'all'].includes(S.p.strategy)) S.p.strategy = 'srb';
 // v5: Dow Jones as "US30 mini" (the broker's mini-sized DJIA contract) at the top of the watchlist
 if ((S.v || 0) < 5){ const w = S.wl.twelvedata = (S.wl.twelvedata || []).filter(x => !/^US30( ?MINI)?$/i.test(x.trim())); w.unshift('US30 mini');
   if (/^US30$/i.test(S.symbol.twelvedata || '')) S.symbol.twelvedata = 'US30 mini';
@@ -2603,6 +2604,15 @@ function applyGuards(trades, p){
 // Each combination is tuned on the oldest 70% of every pair (in-sample) and judged on the newest 30% it never saw (out-of-sample).
 const OPT_GRID = {rr:[1.5, 2, 2.5, 3], tol:[0.1, 0.2, 0.3, 0.4], slAtr:[0.3, 0.5, 0.8], minConf:[0, 1, 2], adxMin:[0, 18, 25]};
 const TPC_GRID = {rr:[2, 3, 4, 5], cTouches:[2, 3], cPush:[2, 3, 4], cSlBuf:[0.05, 0.1, 0.3], cMaxDay:[1, 2]};
+const OPT_GRIDS = {
+  srb: {sbTouches:[2, 3], sbZone:[0.25, 0.35, 0.5], sbSlAtr:[0.3, 0.5, 0.8], sbRetest:[6, 12, 24]},
+  tpc: TPC_GRID,
+  orb: {orbRR:[1.5, 2, 3], orbStop:['mid', 'far'], orbMin:[15, 30], orbWindow:[60, 120]},
+  old: {rr:[1.5, 2, 2.5, 3], tol:[0.1, 0.2, 0.3, 0.4], slAtr:[0.3, 0.5, 0.8], minConf:[0, 1, 2], adxMin:[0, 18, 25]}};
+const OPT_NAMES = {rr:'1:', cTouches:'TL touches ', cPush:'push ', cSlBuf:'SL +', cMaxDay:'per day ', sbTouches:'touches ', sbZone:'zone ', sbSlAtr:'SL ', sbRetest:'retest ',
+  orbRR:'1:', orbStop:'stop ', orbMin:'range ', orbWindow:'window ', tol:'tol ', slAtr:'SL ', minConf:'conf ', adxMin:'ADX '};
+const optGrid = () => OPT_GRIDS[S.p.strategy] || OPT_GRIDS.old;
+function gridCombos(g){ let out = [{}]; for (const k in g) out = out.flatMap(c => g[k].map(v => ({...c, [k]: v}))); return out; }
 let OPT_RESULTS = null;
 async function runOptimizer(){
   if (btRunning) return; btRunning = true;
@@ -2617,9 +2627,7 @@ async function runOptimizer(){
       catch(e){ errs.push(`${syms[k]}: ${e.message}`); }
     }
     if (!data.length){ $('bt_sum').innerHTML = `<p class="bad">${errs.map(esc).join('<br>') || 'No data.'}</p>`; return; }
-    const combos = [];
-    for (const rr of TPC_GRID.rr) for (const cTouches of TPC_GRID.cTouches) for (const cPush of TPC_GRID.cPush)
-      for (const cSlBuf of TPC_GRID.cSlBuf) for (const cMaxDay of TPC_GRID.cMaxDay) combos.push({rr, cTouches, cPush, cSlBuf, cMaxDay});
+    const combos = gridCombos(optGrid());
     const evalCombo = combo => {
       const p2 = {...S.p, ...combo}, is = [], oos = [];
       for (const d of data){
@@ -2643,7 +2651,7 @@ async function runOptimizer(){
     const ranked = res.filter(x => x.is.n >= minTrades).sort((a, b) => (b.is.avg - a.is.avg) || (b.is.pf - a.is.pf)).slice(0, 10);
     OPT_RESULTS = ranked;
     const row = (x, label, apply) => `<tr><td>${label}</td>
-      <td class="muted">1:${x.combo.rr ?? S.p.rr} · TL ${x.combo.cTouches ?? S.p.cTouches}+ · push ${x.combo.cPush ?? S.p.cPush} · SL +${x.combo.cSlBuf ?? S.p.cSlBuf} ATR · ${x.combo.cMaxDay ?? S.p.cMaxDay}/day</td>
+      <td class="muted">${Object.entries(x.combo).map(([k, v]) => esc((OPT_NAMES[k] || k + ' ') + v)).join(' · ')}</td>
       <td>${x.is.n}</td><td>${pct(x.is.win)}</td><td class="${x.is.avg >= 0 ? 'good' : 'bad'}">${sgn(x.is.avg)}</td><td>${pfTxt(x.is.pf)}</td>
       <td>${x.oos.n}</td><td>${x.oos.n ? pct(x.oos.win) : '–'}</td><td class="${x.oos.avg >= 0 ? 'good' : 'bad'}"><b>${x.oos.n ? sgn(x.oos.avg) : '–'}</b></td><td>${x.oos.n ? pfTxt(x.oos.pf) : '–'}</td>
       <td>${apply}</td></tr>`;
