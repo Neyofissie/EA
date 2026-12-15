@@ -145,10 +145,9 @@ Fast mode produces more setups. Compare both on your pairs with the Backtest or 
 - **Settings → Alerts:** *Only alert high-probability setups* (on by default). An alert fires only when at least **50%** of the chart's past setups succeeded, with at least **8** past setups. Both numbers can be changed. The same rule can also apply to MT5 auto-trading.
 - **What gets the rule:** toasts, the sound, system notifications and automatic Telegram posts. Every alert shows the rate, e.g. "75% of 12 past setups hit TP1". This is history on that pair / timeframe / settings, not a guarantee.
 - **Enable alerts on this device** is under *Account* (or *Settings → Enable notifications*).
-- **Installable app:** the app now ships with `sw.js`, `manifest.webmanifest` and two icons.
-  - **Upload the whole `webapp` folder** to Netlify, not only `index.html`.
-  - Android needs the service worker for notifications.
-  - On iPhone, add the app to the Home Screen and open it from there before enabling alerts (iOS 16.4+).
+- **Web app, nothing to install:** open the link in any browser.
+  - **Upload the whole `webapp` folder**, not only `index.html`. `sw.js` is what lets Chrome show system notifications.
+  - Safari on iPhone doesn't allow alerts from websites. Use Telegram auto-post there.
 - **Limits:** a web page can only scan while it is open. Phones pause pages in the background or when locked. For alerts when you are away, leave the app open with *Auto* on, on a computer (or a phone kept on, plugged in, with the app in front), and turn on Telegram auto-post. Telegram then pushes to your phone.
 
 ### Alerts for 2:1 setups
@@ -260,7 +259,7 @@ This is now the default strategy (title: **S/R Breakout Scanner**). Carlos and O
 
 ### The brief it was built from
 
-> Build a mobile trade scanner that works on my Android phone (installable from Chrome).
+> Build a trade scanner as a web app that opens from a link in any browser (phone or computer), with nothing to install.
 > 1. **Scan with support/resistance and breakouts.** Find S/R levels from 4H and 1H swing highs and lows, and watch for 15M candles that close through a level.
 > 2. **Only give a GO when 4H, 1H and 15M agree.** All three trends must point the same way. Otherwise show NO GO and say which timeframe is out of line.
 > 3. **Every GO shows entry, stop loss and take profit.** The SL goes beyond the level. TP1/TP2/TP3 go at the next levels, or at R multiples when there are none.
@@ -294,7 +293,7 @@ This is now the default strategy (title: **S/R Breakout Scanner**). Carlos and O
   - Each question is billed to your Anthropic account.
   - Model fallbacks are enabled: if the main model declines a request, Anthropic retries it on a fallback model.
 
-### Install on Android
-Open the site in Chrome. Then either tap **Account → Install the app on this phone**, or use ⋮ → *Install app* / *Add to Home screen*.
+### Opening it
+It's a web app: open the site link in any browser on your phone or computer. Bookmark it to come back.
 
 ![Ask the market](ask-market.png) ![GO / NO GO forecast](srb-go-nogo.png)
