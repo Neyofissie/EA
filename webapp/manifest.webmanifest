@@ -1,6 +1,6 @@
 {
-  "name": "TPC 5M Scanner",
-  "short_name": "TPC Scanner",
+  "name": "S/R Breakout Scanner",
+  "short_name": "SR Scanner",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -253,3 +253,48 @@ The prop-firm "$50 plan" and the morning routine are discipline rules, not somet
 Not ported: the earnings analyst and Congress-trade tracker (US single stocks only), and the stock scanner over thousands of tickers (this app scans your watchlist).
 
 ![Time Machine and risk check](time-machine-risk.png)
+
+## S/R breakout scanner (4H · 1H · 15M) and Ask the market
+
+This is now the default strategy (title: **S/R Breakout Scanner**). Carlos and ORB are still under Strategy.
+
+### The brief it was built from
+
+> Build a mobile trade scanner that works on my Android phone (installable from Chrome).
+> 1. **Scan with support/resistance and breakouts.** Find S/R levels from 4H and 1H swing highs and lows, and watch for 15M candles that close through a level.
+> 2. **Only give a GO when 4H, 1H and 15M agree.** All three trends must point the same way. Otherwise show NO GO and say which timeframe is out of line.
+> 3. **Every GO shows entry, stop loss and take profit.** The SL goes beyond the level. TP1/TP2/TP3 go at the next levels, or at R multiples when there are none.
+> 4. **Score each setup with a strength %.** A sniper entry (a limit at the retest of the broken level, with all timeframes aligned and room to the next level) scores high, around 80%. The score drops the further price has run from the entry: chasing a breakout that went 15 minutes ago may score only around 40%. Show why the score is what it is, and how setups with that score have actually done on this chart.
+> 5. **Add an "Ask the market" screen**, separate from the scanner. I can ask in plain words: "what is the market saying?", "when is the best time to enter?", "where are support and resistance?", "which pair looks best?", "any news today?", or name a pair ("what is gold saying?").
+
+### How it works
+- **Levels:** 1H and 4H pivots that price touched at least `S/R touches` times. Each zone is `zone width × ATR` wide. A level only exists from the candle that confirmed it, so there is no lookahead.
+- **GO / NO GO:** each timeframe's trend is EMA50 + slope on that timeframe. You get a GO only when 4H = 1H = 15M.
+- **Entries:**
+  - **Breakout retest (sniper):** a 15M close through a level places a limit just beyond the level. It stays valid for `retest window` candles.
+  - **Bounce:** when a level holds in the trend direction.
+- **Strength %:** a points score, clamped between 5 and 95. Tap "Why NN%" to see the points.
+  - Points come from: trend agreement, how many times the level was touched, a 4H level, the quality of the break candle, a sniper fill, room to the next level, and the session.
+  - Lateness lowers the score. "If you chase it now" re-scores the trade at the current price.
+  - Grades: ≥75 Sniper, ≥60 Good, ≥45 Fair, else Weak / late.
+  - The forecast also shows how past setups in the same band did on this chart.
+  - **It is a rule score, not a win probability.** Trust the band history over the number.
+- **Alerts:** a notification is sent when the strength is at least `Alert at strength` (default 70) and the RR rule passes.
+- **Data use:** each scan loads 15M + 1H + 4H. That is 3 Twelve Data requests per pair, and the free plan allows 8 a minute.
+
+### Ask the market (bottom tab "Ask")
+- **Built-in answers** (free, offline): read the scanner's own analysis.
+  - GO/NO GO, setup, TP/SL, strength.
+  - Levels.
+  - Best entry hours in your phone's time (London 08–11 London time, New York 09:30–11:30 New York time).
+  - News.
+  - The best pair from the last *Scan all*.
+- **Claude AI** (optional): sends the same scanner snapshot to Anthropic with **your own API key**. Add the key under Settings → Ask the market.
+  - The key is stored only on that device and goes only to Anthropic. It is never written into config.js.
+  - Each question is billed to your Anthropic account.
+  - Model fallbacks are enabled: if the main model declines a request, Anthropic retries it on a fallback model.
+
+### Install on Android
+Open the site in Chrome. Then either tap **Account → Install the app on this phone**, or use ⋮ → *Install app* / *Add to Home screen*.
+
+![Ask the market](ask-market.png) ![GO / NO GO forecast](srb-go-nogo.png)

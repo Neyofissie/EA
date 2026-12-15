@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="TPC Scanner">
+<meta name="apple-mobile-web-app-title" content="SR Scanner">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>TPC 5M Scanner</title>
+<title>S/R Breakout Scanner</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="config.js"></script>
 <style>
@@ -144,6 +144,14 @@ button:disabled{opacity:.7;cursor:progress}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#scanBtn.busy .ico{animation:none}}
 .mobonly,.bnav,.fcmini{display:none}
+.asklog{display:flex;flex-direction:column;gap:8px;padding:12px;max-height:420px;overflow:auto;font-size:14px;line-height:1.45}
+.asklog .q{align-self:flex-end;background:var(--accent);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px;max-width:85%}
+.asklog .a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 12px;max-width:95%}
+.asklog .a p{margin:0 0 6px}.asklog .a p:last-child{margin:0}.asklog .a ul{margin:4px 0;padding-left:18px}
+.asklog .a .src{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+.askchips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
+.askchips button{white-space:nowrap;font-size:12px;padding:6px 10px;border-radius:999px}
+.askform{display:flex;gap:6px;padding:0 12px 10px}.askform input{flex:1;min-width:0}
 /* scanning light bar: a scanner lamp gliding across the candles */
 #scanfx,#scanlamp{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s ease}
 #scanfx{z-index:5} #scanlamp{z-index:3;mix-blend-mode:screen}
@@ -247,7 +255,9 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
 
   /* one section at a time, picked in the bottom bar */
   body[data-mview] aside > .card{display:none}
-  body[data-mview="setup"] .chartwrap, body[data-mview="scanner"] .chartwrap, body[data-mview="account"] .chartwrap{display:none}
+  body[data-mview="setup"] .chartwrap, body[data-mview="scanner"] .chartwrap, body[data-mview="account"] .chartwrap, body[data-mview="ask"] .chartwrap{display:none}
+  body[data-mview="ask"] aside > .c-ask{display:block}
+  body[data-mview="ask"] .asklog{max-height:none;min-height:40vh}
   body[data-mview="setup"] aside > .c-forecast, body[data-mview="setup"] aside > .c-current, body[data-mview="setup"] aside > .c-hist,
   body[data-mview="scanner"] aside > .c-watch, body[data-mview="scanner"] aside > .c-watched, body[data-mview="account"] aside > .c-account, body[data-mview="account"] aside > .c-broker{display:block}
   body[data-mview="backtest"] .tabs, body[data-mview="backtest"] .fcmini{display:none}
@@ -279,7 +289,7 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
   #bt_status{grid-column:1/-1}
   .tiles{grid-template-columns:repeat(2,1fr)}
 
-  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;
+  .bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;
     padding:4px max(6px, env(safe-area-inset-left)) env(safe-area-inset-bottom);background:rgba(21,26,35,.97);
     backdrop-filter:saturate(1.4) blur(10px);border-top:1px solid var(--line)}
   .bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav);
@@ -304,7 +314,7 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
 </head>
 <body>
 <header id="hdr">
-  <h1>TPC 5M Scanner</h1>
+  <h1>S/R Breakout Scanner</h1>
   <div class="symbox">
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="symbol" list="symlist" size="11" title="Symbol, e.g. BTCUSDT, EUR/USD, XAU/USD, US30" placeholder="BTCUSDT, XAU/USD, US30" aria-label="Symbol" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search">
@@ -319,7 +329,7 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
       <span id="srcLabel">Server</span><i class="srcdot" id="srcDot"></i><span aria-hidden="true">▾</span></button>
     <div class="tfs" id="tfs"></div>
     <label class="muted chip-l">HTF <select id="htf"></select></label>
-    <select id="strategy" title="Strategy" aria-label="Strategy"><option value="tpc">Take Profit Carlos</option><option value="orb">Opening-range breakout</option></select>
+    <select id="strategy" title="Strategy" aria-label="Strategy"><option value="srb">S/R breakout · 4H·1H·15M</option><option value="tpc">Take Profit Carlos</option><option value="orb">Opening-range breakout</option></select>
     <select id="source" title="Data source" aria-label="Data source" hidden>
       <option value="binance">Crypto (Binance)</option>
       <option value="twelvedata">Forex / Gold / Indices (Twelve Data)</option>
@@ -384,7 +394,8 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
       </div>
       <div class="kv" style="padding-top:0"><div>Alerts</div><div id="alertState"></div></div>
       <div style="padding:0 12px 12px"><button type="button" id="mAlerts" style="width:100%">Enable alerts on this device</button></div>
-      <p class="muted" style="margin:0;padding:0 12px 12px;font-size:12px">Tip: add this page to your home screen (Share → Add to Home Screen) to open it full-screen like an app.</p>
+      <div style="padding:0 12px 8px"><button type="button" id="installBtn" class="primary" style="width:100%;display:none">Install the app on this phone</button></div>
+      <p class="muted" id="installTip" style="margin:0;padding:0 12px 12px;font-size:12px">Android (Chrome): tap ⋮ → <b>Install app</b> or <b>Add to Home screen</b>. iPhone (Safari): Share → <b>Add to Home Screen</b>. It then opens full-screen like an app and can send alerts.</p>
     </div>
     <div class="card c-broker">
       <h2>Broker · MT5 <span class="r" id="bAuto"></span></h2>
@@ -407,6 +418,17 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
         <thead><tr><th>Symbol</th><th>Trend</th><th>HTF</th><th>Setup</th><th title="Share of past setups that reached the alert target">Hit %</th><th title="Trend on 1D → 5m">Timeframes</th></tr></thead>
         <tbody id="wl"></tbody>
       </table></div>
+    </div>
+    <div class="card c-ask">
+      <h2>Ask the market <span class="r"><select id="askMode" aria-label="Answer with" style="font-size:12px;padding:4px 6px"><option value="built">Built-in answers</option><option value="ai">Claude AI</option></select></span></h2>
+      <div id="askLog" class="asklog" aria-live="polite"></div>
+      <div class="askchips" id="askChips">
+        <button type="button">What is the market saying?</button><button type="button">When is the best time to enter?</button>
+        <button type="button">Where are support and resistance?</button><button type="button">Which pair looks best now?</button>
+        <button type="button">Any news today?</button><button type="button">Should I buy or sell?</button>
+      </div>
+      <form id="askForm" class="askform"><input id="askIn" autocomplete="off" placeholder="Ask about this chart, or name a pair: “what is gold saying?”" aria-label="Your question"><button class="primary" type="submit">Ask</button></form>
+      <p class="muted" id="askNote" style="margin:0;padding:0 12px 12px;font-size:12px">Answers come from the scanner's own reading of the chart. Not financial advice.</p>
     </div>
     <div class="card c-hist">
       <h2>Signals on this chart</h2>
@@ -448,6 +470,7 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
   <button data-v="setup" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Setup</span><i class="dot" id="setupDot" hidden></i></button>
   <button data-v="scanner" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Scanner</span></button>
   <button data-v="backtest" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Backtest</span></button>
+  <button data-v="ask" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 9.5h6M9 12.5h4"/></svg><span>Ask</span></button>
   <button data-v="account" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span></button>
 </nav>
 
@@ -457,7 +480,7 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
     <label class="full">Twelve Data API key (free at twelvedata.com — needed for forex/gold)
       <input id="s_tdkey" type="password" autocomplete="off"></label>
     <div class="full muted" id="cfgState" style="font-size:12px"></div>
-    <div hidden style="display:none"><select id="s_strategy"><option value="tpc">Take Profit Carlos</option><option value="orb">Opening-range breakout</option></select><input id="s_swing" type="number" min="1"></div>
+    <div hidden style="display:none"><select id="s_strategy"><option value="srb">S/R breakout · 4H·1H·15M</option><option value="tpc">Take Profit Carlos</option><option value="orb">Opening-range breakout</option></select><input id="s_swing" type="number" min="1"></div>
     <div class="full" style="border-top:1px solid var(--line);padding-top:10px;color:var(--text);font-weight:600">Strategy rules · Take Profit Carlos (5M)</div>
     <div class="full muted" style="font-size:12px">Trendline (3+ bounces) breaks → BOS → institutional push (3+ same-colour or 2 big candles) → first FVG of the push makes the zone (FVG to the swing). Enter when price comes back and <b>completely fills the FVG</b>, stop just past the swing, 1:2 minimum, aim 1:3–1:5. Only inside the session kill zone, only when the 13 EMA is clean.</div>
     <label>Session kill zone (New York time)<select id="c_session"><option value="ny">New York 07:00–10:00</option><option value="london">London 02:00–05:00</option><option value="asia">Asia 20:00–00:00</option></select></label>
@@ -472,6 +495,14 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
     <label>Max trades per day<input id="c_maxday" type="number" min="1" max="5"></label>
     <label>SL buffer past the swing (× ATR)<input id="c_slbuf" type="number" step="0.05" min="0"></label>
     <label>Target R:R (TP2)<input id="s_rr" type="number" step="0.5" min="2"></label>
+    <div class="full" style="border-top:1px solid var(--line);padding-top:10px;color:var(--text);font-weight:600">S/R breakout · 4H · 1H · 15M (default strategy)</div>
+    <div class="full muted" style="font-size:12px">GO only when the 4H, 1H and 15M trends agree. Levels come from 1H and 4H swing highs/lows. Entries: the retest of a broken level (sniper) or a rejection off a level. Strength is a 0–100 rule score; late entries score lower.</div>
+    <label>Min touches for a level<input id="b_touch" type="number" min="1" max="6"></label>
+    <label>Level width (× 1H ATR)<input id="b_zone" type="number" step="0.05" min="0.1"></label>
+    <label>Stop past the level (× 15M ATR)<input id="b_sl" type="number" step="0.1" min="0"></label>
+    <label>Retest must come within (15M candles)<input id="b_retest" type="number" min="2"></label>
+    <label>Trading hours<select id="b_sess"><option value="any">Any time</option><option value="ldnny">London + New York only (07–17 UTC)</option></select></label>
+    <label>Alert only at strength ≥ (%)<input id="b_alertmin" type="number" min="0" max="100"></label>
     <div class="full" style="border-top:1px solid var(--line);padding-top:10px;color:var(--text);font-weight:600">Opening-range breakout (second strategy)</div>
     <div class="full muted" style="font-size:12px">Pick it in the Strategy menu at the top. The range is the first N minutes after the open; the trade is the first candle that closes outside it. One trade a day, flat by the close.</div>
     <label>Open (New York time, HH:MM)<input id="o_open" placeholder="09:30"></label>
@@ -567,6 +598,10 @@ button.mini{padding:3px 8px;font-size:12px;min-height:0}
     <label>SL buffer (× ATR)<input id="s_sl" type="number" step="0.1" min="0"></label>
     <label>“Fresh” signal = within N bars<input id="s_fresh" type="number" min="1"></label>
     </div>
+    <div class="full" style="border-top:1px solid var(--line);padding-top:10px;color:var(--text);font-weight:600">Ask the market · Claude AI (optional)</div>
+    <div class="full muted" style="font-size:12px">Built-in answers are free and need nothing. For free-form answers from Claude, paste an Anthropic API key from <b>platform.claude.com</b> (API usage is billed to that account, a few cents per question). The key is kept only on this device, is sent only to Anthropic, and is never put in config.js. Anyone who can open this app on this device can use it.</div>
+    <label class="full">Anthropic API key<input id="ai_key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+    <label>Answer depth<select id="ai_effort"><option value="low">Quick (cheapest)</option><option value="medium">Thorough</option></select></label>
     <div class="full" style="border-top:1px solid var(--line);padding-top:10px;color:var(--text);font-weight:600">Alerts</div>
     <label>Only alert high-probability setups<select id="s_alerton"><option value="1">Yes</option><option value="0">No, alert every setup</option></select></label>
     <label>Measure success as<select id="s_alertbasis"><option value="rr">Reached the R:R target before the stop</option><option value="tp1">Hit TP1</option></select></label>
@@ -661,10 +696,10 @@ const CONF_LABEL = {OB:'Order block', FVG:'Fair value gap', Sweep:'Liquidity swe
 const DEFAULTS = {
   source:'binance', symbol:{binance:'BTCUSDT', twelvedata:'EUR/USD', demo:'DEMO-1'},
   tf:'15m', htf:'4h', auto:'0', tdkey:'', binPref:'auto',
-  watched:[], palerts:[],
+  watched:[], palerts:[], ai:{key:'', on:false, effort:'low'},
   tg:{token:'', chat:'', auto:false, setups:false, footer:'Not financial advice. Trade at your own risk.'},
   broker:{token:'', remember:true, accountId:'', auto:false, riskMode:'pct', riskUsd:50, risk:0.5, maxOpen:3, dayLossPct:3, day:null, magic:240521, suffix:'', map:'', managed:[]},
-  p:{orbOpen:'09:30', orbMin:15, orbWindow:120, orbStop:'mid', orbRR:2, orbFlat:'15:55', tmOn:true, tmRuns:10000, tmBars:60, maxLoss:50, acct:5000, minTradeRR:2, lotMap:'US30=1, NAS100=1, SPX500=1, XAU/USD=100, XAG/USD=5000', cSession:'ny', cEma:13, cChop:4, cSwing:3, cTouches:3, cPush:3, cDisp:2.0, cValid:36, cMaxDay:1, cSlBuf:0.1, cWindow:30, sdBase:1.0, sdDep:2.0, sdMove:1.2, sdTouches:1, sdLook:300, sdTrend:'trend', vpLook:120, vpLag:10, vpBins:48, vpVA:70, vpAdx:25, vpShow:true, mtfOn:true, alertMtf:false, mtfWatchTD:false, alertBasis:'rr', alertRR:2, alertOn:true, alertMin:50, alertMinN:8, alertGateTrades:true, smcMode:'fast', intSwing:2, htfMode:'ema', htfPd:false, adxMin:0, volLo:0, volHi:0, ltfConfirm:false, news:true, newsBefore:30, newsAfter:30, corr:true, dailyLossR:3, maxOpenBt:3, tpMulti:true, tp1R:2, tp3Mode:'rr', tp3R:5, split:'50/30/20', be:true, view:'clean', poi:'level', choch:false, dispAtr:1.0, session:'both', minConf:0, req:[], strategy:'tpc', srTouches:2, zoneW:0.5, srLook:300, tpMode:'zone', minRR:1.5, srTrend:'trend', swing:5, trend:'EMA + Structure', ema:200, htfEma:50, useHtf:false, tol:0.25, maxRetest:20, rej:true, slAtr:0.5, rr:3, fresh:5, closed:true},
+  p:{sbTouches:2, sbZone:0.35, sbSwing:3, sbSlAtr:0.5, sbRetest:12, sbSession:'any', sbAlertMin:70, sbRoomMin:1, orbOpen:'09:30', orbMin:15, orbWindow:120, orbStop:'mid', orbRR:2, orbFlat:'15:55', tmOn:true, tmRuns:10000, tmBars:60, maxLoss:50, acct:5000, minTradeRR:2, lotMap:'US30=1, NAS100=1, SPX500=1, XAU/USD=100, XAG/USD=5000', cSession:'ny', cEma:13, cChop:4, cSwing:3, cTouches:3, cPush:3, cDisp:2.0, cValid:36, cMaxDay:1, cSlBuf:0.1, cWindow:30, sdBase:1.0, sdDep:2.0, sdMove:1.2, sdTouches:1, sdLook:300, sdTrend:'trend', vpLook:120, vpLag:10, vpBins:48, vpVA:70, vpAdx:25, vpShow:true, mtfOn:true, alertMtf:false, mtfWatchTD:false, alertBasis:'rr', alertRR:2, alertOn:true, alertMin:50, alertMinN:8, alertGateTrades:true, smcMode:'fast', intSwing:2, htfMode:'ema', htfPd:false, adxMin:0, volLo:0, volHi:0, ltfConfirm:false, news:true, newsBefore:30, newsAfter:30, corr:true, dailyLossR:3, maxOpenBt:3, tpMulti:true, tp1R:2, tp3Mode:'rr', tp3R:5, split:'50/30/20', be:true, view:'clean', poi:'level', choch:false, dispAtr:1.0, session:'both', minConf:0, req:[], strategy:'srb', srTouches:2, zoneW:0.5, srLook:300, tpMode:'zone', minRR:1.5, srTrend:'trend', swing:5, trend:'EMA + Structure', ema:200, htfEma:50, useHtf:false, tol:0.25, maxRetest:20, rej:true, slAtr:0.5, rr:3, fresh:5, closed:true},
   wl:{
     binance:['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT'],
     twelvedata:['US30 mini','EUR/USD','GBP/USD','USD/JPY','AUD/USD','USD/CAD','GBP/JPY','EUR/JPY','XAU/USD','NAS100'],
@@ -694,7 +729,9 @@ try { if (!localStorage.getItem('smc-scanner') && CFG.defaultSource) S.source = 
 if ((S.v || 0) < 2){ if (S.p.alertMin === 70) S.p.alertMin = 50; S.v = 2; try { localStorage.setItem('smc-scanner', JSON.stringify(S)); } catch(e){} }
 // v3: the app runs one strategy, Take Profit Carlos, on 5M with 1:2 / 1:3 / 1:5 targets
 if ((S.v || 0) < 3){ Object.assign(S.p, {strategy:'tpc', useHtf:false, htfPd:false, adxMin:0, ltfConfirm:false, rr:3, tp1R:2, tp3Mode:'rr', tp3R:5, tpMulti:true, be:true}); S.tf = '5m'; S.v = 3; try { localStorage.setItem('smc-scanner', JSON.stringify(S)); } catch(e){} }
-if (!['tpc', 'orb'].includes(S.p.strategy)) S.p.strategy = 'tpc';
+// v6: S/R breakout with 4H · 1H · 15M agreement is the default strategy, on the 15M chart
+if ((S.v || 0) < 6){ S.p.strategy = 'srb'; S.tf = '15m'; S.v = 6; try { localStorage.setItem('smc-scanner', JSON.stringify(S)); } catch(e){} }
+if (!['srb', 'tpc', 'orb'].includes(S.p.strategy)) S.p.strategy = 'srb';
 // v5: Dow Jones as "US30 mini" (the broker's mini-sized DJIA contract) at the top of the watchlist
 if ((S.v || 0) < 5){ const w = S.wl.twelvedata = (S.wl.twelvedata || []).filter(x => !/^US30( ?MINI)?$/i.test(x.trim())); w.unshift('US30 mini');
   if (/^US30$/i.test(S.symbol.twelvedata || '')) S.symbol.twelvedata = 'US30 mini';
@@ -1065,7 +1102,8 @@ function analyze(cs, p, htfBias, ctx = {}){
   const sr = useSr ? srScan(cs, p, atr, trendArr, htfBias) : {zones:[], signals:[], plan:null};
   const vp = useVp ? vpScan(cs, p, atr, htfBias) : {signals:[], plan:null, profile:null};
   const useSd = ['sd', 'all'].includes(p.strategy);
-  const useTpc = p.strategy === 'tpc', useOrb = p.strategy === 'orb';
+  const useTpc = p.strategy === 'tpc', useOrb = p.strategy === 'orb', useSrb = p.strategy === 'srb';
+  const srb = useSrb ? srbScan(cs, p, atr, ctx || {}) : {signals:[], plan:null};
   const orb = useOrb ? orbScan(cs, p, atr, htfBias, ctx && ctx.tfMs || (cs.length > 1 ? cs[1].t - cs[0].t : 300e3)) : {signals:[], plan:null};
   const tpc = useTpc ? tpcScan(cs, p, atr, htfBias) : {signals:[], plan:null};
   const sd = useSd ? sdScan(cs, p, atr, trendArr, htfBias) : {signals:[], plan:null, zones:[]};
@@ -1126,7 +1164,7 @@ function analyze(cs, p, htfBias, ctx = {}){
     }
     return true;
   };
-  const good = (useSmc ? signals : []).concat(sr.signals, vp.signals, sd.signals, tpc.signals, orb.signals)
+  const good = (useSmc ? signals : []).concat(sr.signals, vp.signals, sd.signals, tpc.signals, orb.signals, srb.signals)
     .filter(passes).sort((a,b) => a.i - b.i);
   for (const s of good) s.rWin = Math.abs(s.tp - s.entry) / Math.abs(s.entry - s.sl);
   const last = good[good.length-1] || null;
@@ -1233,6 +1271,8 @@ function analyze(cs, p, htfBias, ctx = {}){
     plan = tpc.plan;
   else if (orb.plan)
     plan = orb.plan;
+  else if (srb.plan)
+    plan = srb.plan;
   else if (sd.plan)
     plan = sd.plan;
   else if (vp.plan)
@@ -1250,10 +1290,23 @@ function analyze(cs, p, htfBias, ctx = {}){
   }
   if (plan && !plan.tps) plan.tps = tpLevels(plan.entry, plan.sl, plan.dir, plan.tp, n-1);
   if (plan && plan.hits === undefined) plan.hits = 0;
+  // S/R breakout: strength of a running trade decays as price moves away from where it fired
+  if (useSrb && plan && plan.type === 'active' && last && last.score != null){
+    plan.strength = last.score; plan.parts = last.parts; plan.sub = last.sub;
+    const lt = srb.late(last.entry, n-1-last.i), nowRisk = Math.abs(close - last.sl);
+    const nowRR = nowRisk > 0 ? Math.abs(last.tps[1] - close)/nowRisk : 0;
+    plan.now = {entry:close, score: Math.max(5, Math.min(95, last.score - lt.late - (nowRR < 1.5 ? 15 : 0))), rr:nowRR, dist:lt.dist};
+  }
+  // how past setups with a similar strength did on this chart (reached the alert R before the stop)
+  if (useSrb){
+    const band = lo => good.filter(s => s.score >= lo && s.score < lo + 15 && s.rr !== null);
+    stats.bands = [75, 60, 45, 0].map(lo => { const lo2 = lo === 0 ? 0 : lo, x = lo === 0 ? good.filter(s => s.score < 45 && s.rr !== null) : lo === 75 ? good.filter(s => s.score >= 75 && s.rr !== null) : band(lo);
+      return {lo: lo2, n:x.length, rate: x.length ? x.filter(s => s.rr).length/x.length : null}; });
+  }
 
   return {
     _cs: cs, _tfMs: (ctx && ctx.tfMs) || 0,
-    orb: useOrb ? orb : null, tpc: useTpc ? tpc : null, vp: vp.profile, sdZones: sd.zones, ema: useTpc ? tpc.e13 : ema, bos: useSmc ? bos : [], zones: sr.zones, pivots, sweeps, signals:good, trendDir, state: useSmc && pend ? pend.dir : 0,
+    srb: useSrb ? srb : null, orb: useOrb ? orb : null, tpc: useTpc ? tpc : null, vp: vp.profile, sdZones: sd.zones, ema: useTpc ? tpc.e13 : ema, bos: useSmc ? bos : [], zones: sr.zones, pivots, sweeps, signals:good, trendDir, state: useSmc && pend ? pend.dir : 0,
     level: useSmc && pend ? pend.lvl : null, htf: htfNow,
     last, lastAgo: last ? n-1-last.i : null, price: close, plan, stats, loAt, hiAt,
     ltfStart: p.ltfConfirm ? ltfStart : null,
@@ -1343,6 +1396,166 @@ function srScan(cs, p, atr, trendArr, htfBias){
   }
   const out = zones.filter(strong).map(z => { const [zb, zt] = band(z, i); return {zb, zt, touches:z.touches, first:z.first}; });
   return {zones: out, signals, plan};
+}
+
+// ---------- S/R breakout · 4H + 1H + 15M: a GO only when all three timeframes point the same way ----------
+// 4H and 1H trend: close vs EMA 50 and the EMA's slope. 15M trend: EMA 20 vs EMA 50 with price on the right side.
+// Levels: swing highs/lows of the 1H and 4H charts, clustered into zones (4H touches make a zone stronger).
+// Setups: (1) breakout + retest: a 15M close through a zone, then a limit at the broken edge ("sniper");
+//         (2) bounce: a 15M rejection candle off a zone in the trend's direction.
+// Everything uses closed candles only: a 1H/4H candle counts from the moment it closes, a swing once it is confirmed.
+function htfIndex(cs, ltfMs, h, hMs){
+  const out = new Array(cs.length).fill(-1); let j = -1;
+  for (let i = 0; i < cs.length; i++){ const closeT = cs[i].t + ltfMs; while (j+1 < h.length && h[j+1].t + hMs <= closeT) j++; out[i] = j; }
+  return out;
+}
+function htfTrend(h){
+  const e = emaArr(h.map(c => c.c), 50), a = atrArr(h, 14);
+  return h.map((c, k) => { if (k < 53) return {d:0, s:0};
+    const slope = e[k] - e[k-3], d = c.c > e[k] && slope > 0 ? 1 : c.c < e[k] && slope < 0 ? -1 : 0;
+    return {d, s: a[k] ? Math.abs(c.c - e[k])/a[k] : 0}; });
+}
+const SRB_GRADE = x => x >= 75 ? 'Sniper' : x >= 60 ? 'Good' : x >= 45 ? 'Fair' : 'Weak / late';
+// Strength 0-100. A rule score (not a promise); the forecast also shows how past setups with a similar score did.
+function srbScore(f){
+  const parts = [];
+  const add = (v, name) => { parts.push({v, name}); return v; };
+  let x = 0;
+  x += add(30, '4H, 1H and 15M agree');
+  x += add(Math.min(6, Math.round((f.s4 + f.s1)*2)), 'Trend strength on 4H/1H');
+  x += add(f.touches >= 4 ? 14 : f.touches === 3 ? 10 : 5, `Level touched ${f.touches}×`);
+  if (f.h4) x += add(6, 'Level is on the 4H chart');
+  if (f.type === 'break'){
+    x += add(f.closeQ >= 0.6 ? 6 : 2, f.closeQ >= 0.6 ? 'Strong breakout close' : 'Weak breakout close');
+    x += add(f.ext <= 1.5 ? 4 : -5, f.ext <= 1.5 ? 'Breakout not over-stretched' : 'Breakout candle over-stretched');
+    x += add(10, 'Sniper entry: limit at the broken level (retest)');
+  } else x += add(6, 'Rejection candle off the level');
+  x += add(f.rr >= 3 ? 10 : f.rr >= 2 ? 6 : f.rr >= 1.5 ? 2 : -8, `Room to the next level 1:${f.rr.toFixed(1)}`);
+  if (f.session !== null) x += add(f.session ? 5 : 0, f.session ? 'London / New York hours' : 'Quiet hours');
+  if (f.late) x += add(-f.late, f.lateWhy);
+  return {score: Math.max(5, Math.min(95, Math.round(x))), parts};
+}
+const activeHours = t => { const h = new Date(t).getUTCHours(); return h >= 7 && h < 17; };
+function srbScan(cs, p, atr, ctx){
+  const n = cs.length, ms = ctx.tfMs || (n > 1 ? cs[1].t - cs[0].t : 900e3), signals = [];
+  const H1 = ctx.h1 || [], H4 = ctx.h4 || [];
+  const empty = {signals, plan:null, go:0, tf:{h4:0, h1:0, m15:0}, zones:[], note: !H1.length || !H4.length ? 'Loading 1H and 4H candles…' : ''};
+  if (!H1.length || !H4.length || n < 60) return empty;
+  const i1 = htfIndex(cs, ms, H1, 3600e3), i4 = htfIndex(cs, ms, H4, 4*3600e3);
+  const T1 = htfTrend(H1), T4 = htfTrend(H4), A1 = atrArr(H1, 14);
+  const close = cs.map(c => c.c), e20 = emaArr(close, 20), e50 = emaArr(close, 50);
+  const crypto = /USDT$|BTC|ETH/i.test(ctx.sym || '');
+  // pivots of the higher timeframes, each usable from the close of the candle that confirms it
+  const L = p.sbSwing, ev = [];
+  const pivots = (h, hMs, tag) => { for (let k = L; k < h.length - L; k++){ let hi = true, lo = true;
+      for (let m = k-L; m <= k+L; m++){ if (m === k) continue; if (h[m].h >= h[k].h) hi = false; if (h[m].l <= h[k].l) lo = false; }
+      const at = h[k+L].t + hMs;
+      if (hi) ev.push({at, price:h[k].h, tag}); if (lo) ev.push({at, price:h[k].l, tag}); } };
+  pivots(H1, 3600e3, '1H'); pivots(H4, 4*3600e3, '4H'); ev.sort((a, b) => a.at - b.at);
+  let zones = [], e = 0, pending = null;
+  const used = new Set();
+  const addPivot = (x, tol) => {
+    let best = null, bd = Infinity;
+    for (const z of zones){ const d = Math.abs(x.price - (z.lo + z.hi)/2); if (d <= tol && d < bd){ best = z; bd = d; } }
+    if (best && Math.max(best.hi, x.price) - Math.min(best.lo, x.price) <= 2*tol){
+      best.hi = Math.max(best.hi, x.price); best.lo = Math.min(best.lo, x.price); best.touches++; best.h4 = best.h4 || x.tag === '4H'; best.last = x.at;
+    } else zones.push({id: zones.length + ':' + x.at, lo:x.price, hi:x.price, touches:1, h4: x.tag === '4H', first:x.at, last:x.at});
+  };
+  const nextLevel = (d, from) => { let best = null;
+    for (const z of zones){ if (z.touches < p.sbTouches) continue; const lv = d === 1 ? z.lo : z.hi;
+      if ((d === 1 ? lv > from : lv < from) && (best === null || Math.abs(lv - from) < Math.abs(best - from))) best = lv; }
+    return best; };
+  const trendAt = i => {
+    const a = i4[i] >= 0 ? T4[i4[i]] : {d:0, s:0}, b = i1[i] >= 0 ? T1[i1[i]] : {d:0, s:0}, c = cs[i];
+    const m = c.c > e20[i] && e20[i] > e50[i] ? 1 : c.c < e20[i] && e20[i] < e50[i] ? -1 : 0;
+    return {h4:a.d, h1:b.d, m15:m, s4:Math.min(1.5, a.s), s1:Math.min(1.5, b.s), go: a.d !== 0 && a.d === b.d && b.d === m ? a.d : 0};
+  };
+  const tolAt = i => (i1[i] >= 0 && A1[i1[i]] ? A1[i1[i]] : atr[i]*4)*p.sbZone;
+  const sessOk = t => p.sbSession === 'any' || crypto || activeHours(t);
+  const target = (d, entry, risk, i) => {
+    const lv = nextLevel(d, entry + d*0.25*atr[i]);
+    if (lv === null) return {tp: entry + d*Math.max(2, p.minTradeRR || 2)*risk, rr: Math.max(2, p.minTradeRR || 2), lvl:false};
+    const tp = lv - d*0.1*atr[i]; return {tp, rr: Math.abs(tp - entry)/risk, lvl:true};
+  };
+  for (let i = 52; i < n; i++){
+    const tclose = cs[i].t + ms;
+    while (e < ev.length && ev[e].at <= tclose){ addPivot(ev[e], tolAt(i)); e++; }
+    zones = zones.filter(z => tclose - z.last <= 60*86400e3);
+    const c = cs[i], pc = cs[i-1], T = trendAt(i), a = atr[i];
+    // 1. pending breakout: fill on the retest of the broken edge
+    if (pending && i > pending.i){
+      const d = pending.dir;
+      if ((d === 1 ? c.c < pending.z.lo - 0.25*a : c.c > pending.z.hi + 0.25*a) || i - pending.i > p.sbRetest) pending = null;
+      else if ((d === 1 ? c.l <= pending.entry : c.h >= pending.entry) && T.go === d && sessOk(c.t)){
+        const entry = d === 1 ? Math.min(c.o, pending.entry) : Math.max(c.o, pending.entry), sl = pending.sl, risk = Math.abs(entry - sl);
+        const tg = target(d, entry, risk, i);
+        if (tg.rr >= p.sbRoomMin){
+          const sc = srbScore({...pending.f, s4:T.s4, s1:T.s1, rr:tg.rr, session: crypto ? null : activeHours(c.t)});
+          signals.push({i, t:c.t, dir:d, entry, sl, tp:tg.tp, level:pending.entry, htf:T.h4, kind:'SRB', sub:'Breakout retest', score:sc.score, parts:sc.parts,
+            instantLoss: d === 1 ? c.l <= sl : c.h >= sl});
+          used.add(pending.z.id + ':' + d);
+        }
+        pending = null;
+      }
+    }
+    for (const z of zones){
+      if (z.touches < p.sbTouches) continue;
+      // 2. breakout: a 15M close through the zone in the GO direction
+      for (const d of [1, -1]){
+        if (T.go !== d || used.has(z.id + ':' + d)) continue;
+        const edge = d === 1 ? z.hi : z.lo;
+        if (d === 1 ? pc.c <= z.hi && c.c > z.hi + 0.05*a : pc.c >= z.lo && c.c < z.lo - 0.05*a){
+          const rng = Math.max(1e-12, c.h - c.l), closeQ = d === 1 ? (c.c - c.l)/rng : (c.h - c.c)/rng, ext = Math.abs(c.c - edge)/a;
+          const entry = edge + d*0.1*a, sl = (d === 1 ? z.lo : z.hi) - d*p.sbSlAtr*a;
+          pending = {i, dir:d, z, entry, sl, f:{type:'break', touches:z.touches, h4:z.h4, closeQ, ext}};
+          used.add(z.id + ':' + d + ':b');
+        }
+      }
+      // 3. bounce: wick into the zone, close back out in the trend's direction, from the right side
+      const d = T.go;
+      if (!d || pending || used.has(z.id + ':' + d) || !sessOk(c.t)) continue;
+      const bounce = d === 1 ? pc.c > z.hi && c.l <= z.hi && c.c > z.hi && c.c > c.o : pc.c < z.lo && c.h >= z.lo && c.c < z.lo && c.c < c.o;
+      if (!bounce) continue;
+      const entry = c.c, sl = (d === 1 ? Math.min(z.lo, c.l) : Math.max(z.hi, c.h)) - d*p.sbSlAtr*a, risk = Math.abs(entry - sl);
+      const tg = target(d, entry, risk, i);
+      if (tg.rr < p.sbRoomMin) continue;
+      const sc = srbScore({type:'bounce', touches:z.touches, h4:z.h4, s4:T.s4, s1:T.s1, rr:tg.rr, session: crypto ? null : activeHours(c.t)});
+      signals.push({i, t:c.t, dir:d, entry, sl, tp:tg.tp, level: d === 1 ? z.hi : z.lo, htf:T.h4, kind:'SRB', sub:'S/R bounce', score:sc.score, parts:sc.parts,
+        instantLoss:false});
+      used.add(z.id + ':' + d);
+    }
+  }
+  // ---- live state: GO/NO GO, levels near price, and the plan with its strength now
+  const i = n - 1, T = trendAt(i), px = cs[i].c, a = atr[i];
+  const strong = zones.filter(z => z.touches >= p.sbTouches);
+  const near = strong.slice().sort((x, y) => Math.abs((x.lo + x.hi)/2 - px) - Math.abs((y.lo + y.hi)/2 - px)).slice(0, 8)
+    .map(z => ({lo:z.lo, hi:z.hi, touches:z.touches, tf: z.h4 ? '4H' : '1H', side: (z.lo + z.hi)/2 < px ? 'support' : 'resistance'}));
+  const late = (entry, bars) => { const dist = Math.abs(px - entry)/a; const l = Math.min(40, Math.round(dist*18)) + Math.min(15, Math.max(0, bars - 2)*2);
+    return {late: l, why: `Late: price ${dist.toFixed(1)} ATR from the entry${bars > 2 ? `, ${bars} candles after the signal` : ''}`, dist}; };
+  let plan = null;
+  const d = T.go;
+  if (pending && d === pending.dir){
+    const tg = target(d, pending.entry, Math.abs(pending.entry - pending.sl), i), bars = i - pending.i;
+    const sn = srbScore({...pending.f, s4:T.s4, s1:T.s1, rr:tg.rr, session: crypto ? null : activeHours(Date.now()), late: Math.min(15, Math.max(0, bars - 2)*2), lateWhy:`Breakout was ${bars} candles ago`});
+    const nowRisk = Math.abs(px - pending.sl), nowRR = Math.abs(tg.tp - px)/nowRisk, lt = late(pending.entry, bars);
+    const nw = srbScore({...pending.f, type:'bounce', s4:T.s4, s1:T.s1, rr:nowRR, session: crypto ? null : activeHours(Date.now()), late: lt.late, lateWhy: lt.why});
+    plan = {dir:d, type:'limit', kind:'srb', sub:'Breakout retest', entry:pending.entry, sl:pending.sl, tp:tg.tp, tol:0, htfOk:true, zone:pending.z,
+      strength:sn.score, parts:sn.parts, now:{entry:px, score:nw.score, rr:nowRR, dist:lt.dist}, bosT:cs[pending.i].t, barsLeft: Math.max(0, p.sbRetest - bars), invalid: d === 1 ? pending.z.lo : pending.z.hi};
+  } else if (d){
+    // waiting: bounce limit at the nearest level behind price, else a break of the nearest level ahead
+    const behind = strong.filter(z => d === 1 ? z.hi < px : z.lo > px).sort((x, y) => d === 1 ? y.hi - x.hi : x.lo - y.lo)[0];
+    const ahead = strong.filter(z => d === 1 ? z.lo > px : z.hi < px).sort((x, y) => d === 1 ? x.lo - y.lo : y.hi - x.hi)[0];
+    if (behind && Math.abs(px - (d === 1 ? behind.hi : behind.lo))/a <= 2.5){
+      const entry = d === 1 ? behind.hi : behind.lo, sl = (d === 1 ? behind.lo : behind.hi) - d*p.sbSlAtr*a, tg = target(d, entry, Math.abs(entry - sl), i);
+      const sc = srbScore({type:'bounce', touches:behind.touches, h4:behind.h4, s4:T.s4, s1:T.s1, rr:tg.rr, session: crypto ? null : activeHours(Date.now())});
+      plan = {dir:d, type:'limit', kind:'srb', sub:'S/R bounce', entry, sl, tp:tg.tp, tol:0, htfOk:true, zone:behind, strength:sc.score, parts:sc.parts, confirm:true, invalid: d === 1 ? behind.lo : behind.hi};
+    } else if (ahead && Math.abs((d === 1 ? ahead.hi : ahead.lo) - px)/a <= 4){
+      const entry = (d === 1 ? ahead.hi : ahead.lo) + d*0.1*a, sl = (d === 1 ? ahead.lo : ahead.hi) - d*p.sbSlAtr*a, tg = target(d, entry, Math.abs(entry - sl), i);
+      const sc = srbScore({type:'break', touches:ahead.touches, h4:ahead.h4, closeQ:0.6, ext:0.5, s4:T.s4, s1:T.s1, rr:tg.rr, session: crypto ? null : activeHours(Date.now()), late:10, lateWhy:'Not broken yet'});
+      plan = {dir:d, type:'watch', kind:'srb', sub:'Breakout (waiting)', entry, trigger: d === 1 ? ahead.hi : ahead.lo, sl, tp:tg.tp, tol:0, htfOk:true, zone:ahead, strength:sc.score, parts:sc.parts};
+    }
+  }
+  return {signals, plan, go:d, tf:{h4:T.h4, h1:T.h1, m15:T.m15}, zones:near, pending, late, atr:a, note:''};
 }
 
 // ---------- Opening-range breakout (ORB): first close beyond the opening range, stop at the range midpoint, flat by the close ----------
@@ -1772,6 +1985,13 @@ async function loadContext(source, symbol, tfKey, htfKey, n, cs){
     ctx.bias = htfBiasSeries(cs, tf.ms, h, htf.ms, p.htfEma);
     ctx.htfS = htfStructSeries(cs, tf.ms, h, htf.ms, Math.max(2, Math.min(p.swing, 5)));
   }
+  if (p.strategy === 'srb'){
+    ctx.sym = symbol;
+    const want = (k, extra) => Math.min(5000, Math.ceil(n*tf.ms/tfOf(k).ms) + extra);
+    if (symbol === chartScanSym) scanFx.stage('Reading 4H and 1H…');
+    ctx.h4 = (await getCandles(source, symbol, '4h', Math.max(300, want('4h', 120)))).filter(c => c.t + 4*3600e3 <= Date.now());
+    ctx.h1 = (await getCandles(source, symbol, '1h', Math.max(500, want('1h', 120)))).filter(c => c.t + 3600e3 <= Date.now());
+  }
   const lk = LTF_OF[tfKey];
   if (p.ltfConfirm && lk){
     const lt = tfOf(lk), ln = Math.min(5000, Math.ceil(n*tf.ms/lt.ms) + 10);
@@ -1794,12 +2014,35 @@ function statusHtml(r){
   const cls = !p.htfOk ? 'neu' : p.type==='active' ? (p.dir===1?'up':'down') : p.type==='limit' ? 'warn' : 'neu';
   const txt = p.type==='active' ? `${side.toUpperCase()} active · ${p.ago} bars`
     : p.type==='limit' ? `${side} limit ${fmt(p.entry)}${p.kind==='sr' ? ' (S/R)' : p.kind==='vp' ? ' (VP)' : p.kind==='sd' ? ' (S&D)' : p.kind==='tpc' ? ' (FVG fill)' : ''}` : p.kind==='orb' ? `ORB: watch ${fmt(p.trigger)}` : p.kind==='vp' ? `VP: watch ${fmt(p.trigger)}` : `Watch break ${fmt(p.trigger)}`;
-  return `<span class="pill ${cls}">${txt}${p.htfOk ? '' : ' · vs HTF'}</span>`;
+  return `<span class="pill ${cls}">${p.kind === 'srb' && p.type !== 'active' ? (p.type === 'watch' ? 'Wait break ' + fmt(p.trigger) : `GO ${side} ${fmt(p.entry)}`) : txt}${p.strength != null ? ' · ' + (p.now && p.type !== 'watch' ? p.now.score : p.strength) + '%' : ''}${p.htfOk ? '' : ' · vs HTF'}</span>`;
 }
 const pct = x => x==null ? '–' : Math.round(x*100) + '%';
 const SHORT = {OB:'OB', FVG:'FVG', Sweep:'Sweep', Displacement:'Disp', Discount:'P/D', Killzone:'KZ'};
 const confTags = s => !s.conf ? '' : `<span class="muted" title="${CONF_KEYS.map(k => (s.conf[k] ? '✓ ' : '✗ ') + CONF_LABEL[k]).join('&#10;')}">${
   CONF_KEYS.filter(k => s.conf[k]).map(k => SHORT[k]).join(' · ') || 'none'} (${s.score}/6)</span>`;
+const tfArrow = d => d === 1 ? '<b class="good">▲</b>' : d === -1 ? '<b class="bad">▼</b>' : '<span class="muted">–</span>';
+function srbGoRow(r){
+  const g = r.srb, t = g.tf, name = {h4:'4H', h1:'1H', m15:'15M'};
+  const maj = Math.sign(t.h4 + t.h1 + t.m15) || t.h4 || t.h1 || 1, off = Object.keys(t).filter(k => t[k] !== maj).map(k => name[k]);
+  return `<div>Go / no go</div><div><span class="pill ${g.go === 1 ? 'up' : g.go === -1 ? 'down' : 'neu'}" style="font-size:14px">${g.go ? `GO ${g.go === 1 ? 'BUY ▲' : 'SELL ▼'}` : 'NO GO'}</span>
+    <span style="margin-left:6px">4H ${tfArrow(t.h4)} · 1H ${tfArrow(t.h1)} · 15M ${tfArrow(t.m15)}</span>
+    ${g.go ? '' : `<div class="muted" style="font-size:12px">${t.h4 && t.h4 === t.h1 ? `15M is ${t.m15 ? 'against' : 'flat'}: wait for it to turn ${t.h4 === 1 ? 'up' : 'down'}.` : `Waiting for ${off.join(' and ')} to turn ${maj === 1 ? 'up' : 'down'} (or the others to turn).`}</div>`}</div>`;
+}
+function srbStrengthRow(r, p){
+  const b = (r.stats.bands || []).find(x => p.strength >= x.lo) || null, g = SRB_GRADE(p.strength);
+  const bar = v => `<span style="display:inline-block;width:120px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;overflow:hidden"><i style="display:block;height:100%;width:${v}%;background:${v >= 75 ? 'var(--up)' : v >= 60 ? '#22c55e99' : v >= 45 ? '#f59e0b' : 'var(--down)'}"></i></span>`;
+  const now = p.now && p.type !== 'watch' ? `<div style="margin-top:4px">${p.type === 'active' ? 'If you enter now' : 'If you chase it now'} at ${fmt(p.now.entry)}: <b class="${p.now.score >= 60 ? 'good' : 'bad'}">${p.now.score}%</b> ${bar(p.now.score)} <span class="muted">(1:${p.now.rr.toFixed(1)}, ${p.now.dist.toFixed(1)} ATR from the entry)</span></div>` : '';
+  return `<div>Strength</div><div><b style="font-size:18px">${p.strength}%</b> ${bar(p.strength)} <b>${g}</b>${p.type === 'limit' && p.sub !== 'S/R bounce' ? ' · at the sniper entry' : ''}
+    ${now}
+    <details style="margin-top:4px"><summary class="muted" style="font-size:12px;cursor:pointer">Why ${p.strength}%</summary><div style="font-size:12px;display:grid;gap:1px">${(p.parts || []).map(x => `<div><span class="${x.v >= 0 ? 'good' : 'bad'}">${x.v >= 0 ? '+' : ''}${x.v}</span> ${esc(x.name)}</div>`).join('')}</div></details>
+    <div class="muted" style="font-size:12px">${b && b.n >= 5 ? `Past setups at this strength on this chart: ${pct(b.rate)} reached ${S.p.alertRR}R before the stop (${b.n} setups).` : 'Too few past setups at this strength on this chart to check it.'} A score from the rules, not a promise.</div></div>`;
+}
+function srbLevelsRow(r){
+  const z = (r.srb && r.srb.zones) || []; if (!z.length) return '';
+  const row = x => `<div>${x.side === 'resistance' ? '<span class="bad">R</span>' : '<span class="good">S</span>'} ${fmt(x.lo)} – ${fmt(x.hi)} <span class="muted">${x.tf} · ${x.touches}×</span></div>`;
+  const res = z.filter(x => x.side === 'resistance').sort((a, b) => a.lo - b.lo).slice(0, 2).reverse(), sup = z.filter(x => x.side === 'support').sort((a, b) => b.hi - a.hi).slice(0, 2);
+  return `<div>Levels</div><div style="display:grid;gap:1px;font-variant-numeric:tabular-nums">${res.map(row).join('')}<div class="muted" style="font-size:12px">— price ${fmt(r.price)} —</div>${sup.map(row).join('')}</div>`;
+}
 const tpcChecklist = list => `<div style="display:grid;gap:2px">${list.map(c => `<div>${c.ok ? '<span class="good">✓</span>' : '<span class="bad">✗</span>'} ${esc(c.name)}${c.note ? ` <span class="muted">· ${esc(c.note)}</span>` : ''}</div>`).join('')}</div>`;
 function forecastHtml(r){
   const p = r.plan, st = r.stats, tf = S.tf;
@@ -1807,6 +2050,10 @@ function forecastHtml(r){
     ? `${st.wins} of ${st.trades} past setups hit ${S.p.tpMulti ? 'TP1' : 'TP'} (${pct(st.winRate)})${S.p.tpMulti ? `, TP2 ${pct(st.tp2)}, TP3 ${pct(st.tp3)}` : ''} · average ${st.avgR >= 0 ? '+' : ''}${st.avgR.toFixed(2)}R per trade`
     : `Only ${st.trades} finished setup${st.trades===1?'':'s'} in loaded history, too few to judge`;
   const rrLine = st.rrN ? `<div>Reached ${S.p.alertRR}R</div><div>${pct(st.rrRate)} of ${st.rrN} past setups reached ${S.p.alertRR}× risk before the stop${goodOdds(r, p) && p ? ' · <span class="good">meets your alert rule</span>' : ''}</div>` : '';
+  if (!p && r.srb) return `${srbGoRow(r)}<div>Setup</div><div class="muted">${r.srb.note ? esc(r.srb.note) : r.srb.go
+      ? `All three agree (${r.srb.go === 1 ? 'up' : 'down'}), but no level is close enough to trade. Waiting for price to reach a support/resistance level.`
+      : 'No trade: the timeframes do not agree. The scanner only gives a GO when 4H, 1H and 15M point the same way.'}</div>
+    ${srbLevelsRow(r)}${newsRow()}<div>Track record</div><div>${record}</div>`;
   if (!p && r.orb) return `<div>Setup</div><div class="muted">${r.orb.note ? esc(r.orb.note) : r.orb.range ? (r.orb.range.building ? `Opening range is forming (${fmt(r.orb.range.lo)} – ${fmt(r.orb.range.hi)} so far).` : r.orb.range.done ? 'Today\'s breakout already happened. One trade a day: done for today.' : 'The breakout window has closed for today.') : `Waiting for the ${S.p.orbOpen} New York open to build today's opening range.`}</div>
     ${newsRow()}<div>Track record</div><div>${record}</div>`;
   if (!p && r.tpc) return `${S.p.mtfOn ? `<div>Timeframes</div><div>${mtfHtml(r.mtf)}</div>` : ''}<div>Setup</div><div class="muted">No Carlos setup yet on ${tf}. ${r.tpc.inSession ? 'Kill zone is open.' : `Outside the ${r.tpc.session.name} kill zone: sit on your hands.`} Waiting for: ${(r.tpc.checklist.find(c => !c.ok) || {name:'the pull-back into the FVG'}).name.replace(/^Trades today.*/, 'tomorrow (daily trade limit reached)')}.</div>
@@ -1820,6 +2067,7 @@ function forecastHtml(r){
   const label = p.type==='active' ? `Trade running · ${p.kind || 'SMC'}`
     : p.kind==='smc' && p.type==='limit' && p.poi !== 'Level' ? `Limit order at ${p.poi==='OB' ? 'order block' : 'FVG'}`
     : p.kind==='sr' ? `Limit order at ${up ? 'support' : 'resistance'}`
+    : p.kind==='srb' ? (p.type === 'watch' ? `Wait for the breakout of ${up ? 'resistance' : 'support'}` : p.sub === 'S/R bounce' ? `Limit at ${up ? 'support' : 'resistance'} (bounce)` : `Sniper limit · retest of the broken level`)
     : p.kind==='tpc' ? `Limit order · waiting for the FVG to fill`
     : p.kind==='orb' ? `Opening range set · waiting for the breakout`
     : p.kind==='sd' ? `Limit order at a fresh ${up ? 'demand' : 'supply'} zone`
@@ -1829,6 +2077,11 @@ function forecastHtml(r){
   if (p.type==='active') cond = p.hits
     ? `Signal fired ${p.ago} candles ago. TP${p.hits} hit${S.p.be ? ', stop moved to entry (break-even)' : ''}. The rest is still running.`
     : `Signal fired ${p.ago} candles ago. Neither SL nor TP has been hit yet.`;
+  else if (p.kind==='srb') cond = p.type === 'watch'
+    ? `4H, 1H and 15M all point ${up ? 'up' : 'down'}. ${up ? 'Resistance' : 'Support'} ${fmt(p.zone.lo)} – ${fmt(p.zone.hi)} (${p.zone.touches}× touched) is just ${up ? 'above' : 'below'}. Wait for a 15M candle to close ${up ? 'above' : 'below'} ${fmt(p.trigger)}, then buy the pull-back to ${fmt(p.entry)} (the sniper entry). Don't chase the breakout candle.`
+    : p.sub === 'S/R bounce'
+    ? `4H, 1H and 15M all point ${up ? 'up' : 'down'}. ${up ? 'Buy' : 'Sell'} at ${up ? 'support' : 'resistance'} ${fmt(p.entry)} when a 15M candle wicks into ${fmt(p.zone.lo)} – ${fmt(p.zone.hi)} and closes back ${up ? 'above' : 'below'} it. Skip it if a candle closes ${up ? 'below' : 'above'} ${fmt(p.invalid)}.`
+    : `${up ? 'Resistance' : 'Support'} ${fmt(p.zone.lo)} – ${fmt(p.zone.hi)} broke with 4H, 1H and 15M all ${up ? 'up' : 'down'}. Sniper entry: a limit at ${fmt(p.entry)} for the retest (good for ${p.barsLeft} more candles). Cancel if a candle closes back ${up ? 'below' : 'above'} ${fmt(p.invalid)}.`;
   else if (p.kind==='orb') cond = `Today's ${S.p.orbMin}-minute opening range from ${S.p.orbOpen} New York: ${fmt(p.range.lo)} – ${fmt(p.range.hi)}. ${up ? 'Buy' : 'Sell'} on the first ${tf} close ${up ? 'above' : 'below'} ${fmt(p.trigger)} (or the opposite side if price breaks that way first) before ${(() => { const e = (hhmm(S.p.orbOpen) ?? 9.5) + (S.p.orbMin + S.p.orbWindow)/60; return String(Math.floor(e)).padStart(2, '0') + ':' + String(Math.round(e % 1 * 60)).padStart(2, '0'); })()} New York. Stop at the range ${S.p.orbStop === 'far' ? 'far side' : 'midpoint'} ${fmt(p.sl)}, target 1:${S.p.orbRR}, flat by ${S.p.orbFlat} either way.`;
   else if (p.kind==='tpc') cond = `Trendline broken, structure broke at ${fmt(p.zone.level)} and an institutional push (${p.zone.push}) left a fair value gap. ${up ? 'Demand' : 'Supply'} zone ${fmt(Math.min(p.zone.fvgNear, p.zone.swing))} – ${fmt(Math.max(p.zone.fvgNear, p.zone.swing))}. Let the early ${up ? 'buyers' : 'sellers'} lose: ${up ? 'buy' : 'sell'} only when price comes back and <b>completely fills the FVG</b> at ${fmt(p.entry)}, inside the kill zone. Stop just ${up ? 'below the swing low' : 'above the swing high'} ${fmt(p.sl)}. Dead if a candle closes ${up ? 'below' : 'above'} ${fmt(p.invalid)} or after ${p.expiresIn} more candles.`;
   else if (p.kind==='sd') cond = `Fresh ${up ? 'demand' : 'supply'} zone ${fmt(Math.min(p.zprox, p.zdist))} – ${fmt(Math.max(p.zprox, p.zdist))}: price left it with a strong move (${p.strength.toFixed(1)}× ATR) and ${p.visits ? 'has returned ' + p.visits + '× since' : 'has not been back yet'}. ${up ? 'Buy' : 'Sell'} the first return when a ${up ? 'bullish' : 'bearish'} candle closes back ${up ? 'above' : 'below'} ${fmt(p.entry)}. The zone is dead if a candle closes ${up ? 'below' : 'above'} ${fmt(p.invalid)}.`;
@@ -1843,6 +2096,7 @@ function forecastHtml(r){
   const risk = Math.abs(p.entry - p.sl), reward = Math.abs(p.tps[2] - p.entry), dist = v => v.toFixed(decimals(p.entry));
   const sp = splitOf(S.p.split);
   let confRow = '';
+  if (p.kind === 'srb') confRow = srbStrengthRow(r, p) + srbLevelsRow(r);
   if (p.kind === 'tpc' && p.checklist) confRow = `<div>Checklist</div><div>${tpcChecklist(p.checklist)}</div>`;
   if (p.kind === 'smc' && p.known){
     const yes = (ok, txt) => `<div>${ok ? '<span class="good">✓</span>' : '<span class="bad">✗</span>'} ${txt}</div>`;
@@ -1862,6 +2116,7 @@ function forecastHtml(r){
     if (s && s.conf) confRow = `<div>Confluence</div><div>${confTags(s)}</div>`;
   }
   return `<div class="fcact">${shareButtons('plan')}</div>
+    ${r.srb ? srbGoRow(r) : ''}
     <div>Setup</div><div><span class="pill ${!p.htfOk ? 'neu' : up ? 'up' : 'down'}">${side}</span> ${label}</div>
     <div>Entry${p.type==='active' ? '' : ' (approx.)'}</div><div class="big">${fmt(p.entry)}</div>
     <div>Stop loss</div><div style="color:var(--down)">${fmt(p.sl)} <span class="muted">(${dist(risk)} away)</span></div>
@@ -2107,6 +2362,9 @@ function draw(cs, r){
     ${r.vp && S.p.vpShow ? `<span class="chip mtfchip" title="${r.vp.mode === 'volume' ? 'Built from traded volume' : 'This market has no volume data: time spent at each price'}">VP · ${r.vp.mode === 'volume' ? 'volume' : 'time'} · ADX ${Math.round(r.vp.adx)}</span>` : ''}`;
 
   const markers = [];
+  // S/R breakout: the nearest 1H/4H zones
+  if (r.srb) for (const z of (r.srb.zones || []).slice(0, annot ? 6 : 4))
+    rects.push({l0:Math.max(0, n - 160), l1:END, p0:z.lo, p1:z.hi, cls: z.side === 'support' ? 'sup' : 'res', label:`${z.side === 'support' ? 'Support' : 'Resistance'} ${z.tf} ×${z.touches}`});
   // opening range: today's box and the breakout level
   if (r.orb && r.orb.range){ const g = r.orb.range;
     rects.push({l0:g.from, l1:END, p0:g.lo, p1:g.hi, cls:'fvg lab-left', label:`Opening range ${S.p.orbMin}m${g.building ? ' (forming)' : ''}`}); }
@@ -2156,7 +2414,7 @@ function draw(cs, r){
     }
   }
   for (const s of r.signals.slice(annot ? 0 : -4)) markers.push({time:s.t/1000, position:s.dir===1?'belowBar':'aboveBar', color:s.dir===1?'#22c55e':'#ef4444',
-    shape:s.dir===1?'arrowUp':'arrowDown', text:(s.kind==='SMC' ? '' : s.kind==='SMC CHoCH' ? 'CHoCH ' : s.kind==='VP retest' ? 'VP ' : s.kind==='S&D' ? 'S&D ' : s.kind==='TPC' ? '' : s.kind==='ORB' ? 'ORB ' : 'S/R ') + (s.dir===1?'BUY':'SELL')});
+    shape:s.dir===1?'arrowUp':'arrowDown', text:(s.kind==='SMC' ? '' : s.kind==='SMC CHoCH' ? 'CHoCH ' : s.kind==='VP retest' ? 'VP ' : s.kind==='S&D' ? 'S&D ' : s.kind==='TPC' ? '' : s.kind==='ORB' ? 'ORB ' : s.kind==='SRB' ? (s.sub === 'S/R bounce' ? 'Bounce ' : 'Retest ') + s.score + '% ' : 'S/R ') + (s.dir===1?'BUY':'SELL')});
   markers.sort((a,b) => a.time-b.time);
 
   // fresh supply / demand zones: nearest 2 on each side
@@ -2206,6 +2464,9 @@ function draw(cs, r){
     tags.push({l:l0, p:p.sl, cls:'side' + (up ? '' : ' short') + fade, text:(up ? '▲ LONG' : '▼ SHORT') + state});
     tags.push({l:l1, p:p.entry, cls:'rr' + fade, text:`R:R ${rr.toFixed(1)}`});
     const od = oddsOf(r);
+    if (p.strength != null) tags.push({l:Math.round((l0 + l1)/2), p:T3, cls:'conf' + (up ? '' : ' short') + fade + (p.strength >= S.p.sbAlertMin ? ' hot' : ''), text:`${p.strength}%`,
+      title:`Strength ${p.strength}% (${SRB_GRADE(p.strength)})`});
+    else
     if (od.n >= 3) tags.push({l:Math.round((l0 + l1)/2), p:T3, cls:'conf' + (up ? '' : ' short') + fade + (goodOdds(r, p) ? ' hot' : ''), text:pct(od.rate),
       title:`${pct(od.rate)} of ${od.n} past setups on this chart ${od.what}`});
     planRange = {min: Math.min(p.sl, T3, p.entry), max: Math.max(p.sl, T3, p.entry)};
@@ -2285,7 +2546,7 @@ function renderMini(r){
   if (!dot.hidden && !was){ dot.classList.remove('pulse'); void dot.offsetWidth; dot.classList.add('pulse'); }
   if (!p){ el.innerHTML = '<span class="muted">No setup forming on this chart</span><span class="go">›</span>'; return; }
   const up = p.dir === 1, rr = Math.abs((p.tps ? p.tps[2] : p.tp) - p.entry) / Math.abs(p.entry - p.sl);
-  const state = p.type === 'active' ? (p.hits ? `TP${p.hits} ✓` : 'RUNNING') : p.type === 'limit' ? 'LIMIT' : 'IF BREAK';
+  const state = (p.type === 'active' ? (p.hits ? `TP${p.hits} ✓` : 'RUNNING') : p.type === 'limit' ? 'LIMIT' : 'IF BREAK') + (p.strength != null ? ` · ${p.strength}%` : '');
   el.innerHTML = `<span class="pill ${!p.htfOk ? 'neu' : up ? 'up' : 'down'}">${up ? '▲ BUY' : '▼ SELL'} · ${state}</span>
     <b>${fmt(p.entry)}</b><span class="sep">·</span><span style="color:var(--down)">SL ${fmt(p.sl)}</span>
     <span class="sep">·</span><span class="muted">R:R ${rr.toFixed(1)}</span><span class="go">›</span>`;
@@ -2453,7 +2714,7 @@ async function runBacktest(){
       ${tile('Buys won', st.longs.n ? `${st.longs.w}/${st.longs.n}` : '–')}
       ${tile('Sells won', st.shorts.n ? `${st.shorts.w}/${st.shorts.n}` : '–')}
       ${tile('Avg time in trade', st.avgBars.toFixed(0) + ' candles')}
-      ${['SMC','SMC CHoCH','S/R bounce','S/R flip','VP retest','S&D'].map(k => { const x = all.filter(t => t.kind === k); if (!x.length || p.strategy === 'smc' || p.strategy === 'tpc' || p.strategy === 'orb') return '';
+      ${['SMC','SMC CHoCH','S/R bounce','S/R flip','VP retest','S&D'].map(k => { const x = all.filter(t => t.kind === k); if (!x.length || p.strategy === 'smc' || p.strategy === 'tpc' || p.strategy === 'orb' || p.strategy === 'srb') return '';
         const net = x.reduce((a,t) => a + t.R, 0); return tile(`${k}: won ${x.filter(t => t.outcome==='win').length}/${x.length}`, sgn(net) + 'R', net >= 0 ? 'good' : 'bad'); }).join('')}
     </div>
     <p class="muted" style="margin:0">${p.tpMulti ? `Exits: ${p.split} at TP1 (${p.tp1R}R) / TP2 (strategy target) / TP3 (${p.tp3Mode === 'liq' ? 'next liquidity, else ' + p.tp3R + 'R' : p.tp3R + 'R'})${p.be ? ', stop to break-even after TP1' : ''}. A trade counts as a win once TP1 is hit.` : p.strategy==='sr' && p.tpMode==='zone' ? 'Targets are the next S/R level, so reward varies per trade.' : `At 1:${p.rr} R:R with ${cost}R costs you need a win rate above ${pct(be)} to make money.`}
@@ -2516,7 +2777,7 @@ async function runBacktest(){
 
 // ======================= UI wiring =======================
 const curSymbol = () => S.symbol[S.source] || '';
-const STRAT = {tpc:'Take Profit Carlos', orb:'Opening-range breakout', smc:'SMC BOS + retest', sr:'Support & Resistance', vp:'Volume profile', sd:'Supply & Demand', both:'SMC + S/R', all:'All strategies'};
+const STRAT = {srb:'S/R breakout · 4H·1H·15M', tpc:'Take Profit Carlos', orb:'Opening-range breakout', smc:'SMC BOS + retest', sr:'Support & Resistance', vp:'Volume profile', sd:'Supply & Demand', both:'SMC + S/R', all:'All strategies'};
 function setStatus(t){ $('status').textContent = t; }
 function toast(msg){
   const box = $('toast'), d = document.createElement('div'); d.textContent = msg; d.setAttribute('role', 'status');
@@ -2697,6 +2958,8 @@ function setupRR(x){
 }
 function goodOdds(r, x){
   if (!S.p.alertOn) return true;
+  if (x && x.strength != null) return x.strength >= S.p.sbAlertMin && setupRR(x) >= Math.min(S.p.alertRR, 2) - 1e-9;
+  if (x && x.score != null) return x.score >= S.p.sbAlertMin;
   const o = oddsOf(r);
   if (!(o.n >= S.p.alertMinN && o.rate*100 >= S.p.alertMin)) return false;
   if (S.p.alertMtf && x && (!r.mtf || r.mtf.aligned !== x.dir)) return false;      // every timeframe must agree
@@ -2805,7 +3068,7 @@ $('symbol').onchange = e => {
   scanCurrent(); if ($('tabTv').classList.contains('on')) showTv();
 };
 $('tfs').onclick = e => { const tf = e.target.dataset.tf; if (!tf) return; S.tf = tf; save(); renderHeader(); scanCurrent(); if ($('tabTv').classList.contains('on')) showTv(); };
-$('strategy').onchange = e => { S.p.strategy = e.target.value; save(); for (const k in wlResults) delete wlResults[k]; renderWatchlist(); scanCurrent(); };
+$('strategy').onchange = e => { S.p.strategy = e.target.value; if (S.p.strategy === 'srb' && S.tf !== '15m'){ S.tf = '15m'; renderHeader(); } save(); for (const k in wlResults) delete wlResults[k]; renderWatchlist(); scanCurrent(); };
 $('htf').onchange = e => { S.htf = e.target.value; save(); renderWatchlist(); scanCurrent(); };
 $('auto').onchange = e => { S.auto = e.target.value; save(); setAuto(); };
 $('scanBtn').onclick = scanCurrent;
@@ -2824,7 +3087,7 @@ addEventListener('resize', () => requestAnimationFrame(sizeChart));
 addEventListener('orientationchange', () => setTimeout(sizeChart, 300));
 if (window.visualViewport) visualViewport.addEventListener('resize', () => requestAnimationFrame(sizeChart));
 (() => { let v = 'chart'; try { v = localStorage.getItem('smc-mview') || 'chart'; } catch(e){}
-  if (!['chart','setup','scanner','backtest','account'].includes(v)) v = 'chart';
+  if (!['chart','setup','scanner','backtest','account','ask'].includes(v)) v = 'chart';
   if (isPhone()) setMView(v); else document.body.dataset.mview = 'chart'; })();
 const viewLabel = () => { $('viewBtn').textContent = S.p.view === 'detailed' ? 'View: Detailed' : 'View: Clean'; };
 $('viewBtn').onclick = () => { S.p.view = S.p.view === 'detailed' ? 'clean' : 'detailed'; save(); viewLabel(); if (LAST_DRAW) draw(LAST_DRAW.cs, LAST_DRAW.r); };
@@ -2849,13 +3112,14 @@ const F = [['s_sdbase','sdBase',Number],['s_sddep','sdDep',Number],['s_sdmove','
   ['s_corr','corr',v=>v==='1'],['s_maxopenbt','maxOpenBt',Number],['s_dayloss','dailyLossR',Number],
   ['s_tpmulti','tpMulti',v=>v==='1'],['s_tp1r','tp1R',Number],['s_tp3mode','tp3Mode',String],['s_tp3r','tp3R',Number],
   ['s_split','split',String],['s_be','be',v=>v==='1'],['s_annot','view',String],['s_poi','poi',String],['s_choch','choch',v=>v==='1'],['s_disp','dispAtr',Number],['s_session','session',String],['s_minconf','minConf',Number],
-  ['s_strategy','strategy',String],['o_open','orbOpen',String],['o_min','orbMin',Number],['o_win','orbWindow',Number],['o_stop','orbStop',String],['o_rr','orbRR',Number],['o_flat','orbFlat',String],['g_maxloss','maxLoss',Number],['g_acct','acct',Number],['g_minrr','minTradeRR',Number],['g_dayloss','dailyLossR',Number],['g_lotmap','lotMap',String],['g_tm','tmOn',v=>v==='1'],['g_tmruns','tmRuns',Number],['g_tmbars','tmBars',Number],['c_session','cSession',String],['c_ema','cEma',Number],['c_chop','cChop',Number],['c_touch','cTouches',Number],['c_swing','cSwing',Number],['c_push','cPush',Number],['c_disp','cDisp',Number],['c_window','cWindow',Number],['c_valid','cValid',Number],['c_maxday','cMaxDay',Number],['c_slbuf','cSlBuf',Number],['s_srtouch','srTouches',Number],['s_zonew','zoneW',Number],['s_srlook','srLook',Number],
+  ['s_strategy','strategy',String],['b_touch','sbTouches',Number],['b_zone','sbZone',Number],['b_sl','sbSlAtr',Number],['b_retest','sbRetest',Number],['b_sess','sbSession',String],['b_alertmin','sbAlertMin',Number],['o_open','orbOpen',String],['o_min','orbMin',Number],['o_win','orbWindow',Number],['o_stop','orbStop',String],['o_rr','orbRR',Number],['o_flat','orbFlat',String],['g_maxloss','maxLoss',Number],['g_acct','acct',Number],['g_minrr','minTradeRR',Number],['g_dayloss','dailyLossR',Number],['g_lotmap','lotMap',String],['g_tm','tmOn',v=>v==='1'],['g_tmruns','tmRuns',Number],['g_tmbars','tmBars',Number],['c_session','cSession',String],['c_ema','cEma',Number],['c_chop','cChop',Number],['c_touch','cTouches',Number],['c_swing','cSwing',Number],['c_push','cPush',Number],['c_disp','cDisp',Number],['c_window','cWindow',Number],['c_valid','cValid',Number],['c_maxday','cMaxDay',Number],['c_slbuf','cSlBuf',Number],['s_srtouch','srTouches',Number],['s_zonew','zoneW',Number],['s_srlook','srLook',Number],
   ['s_srtrend','srTrend',String],['s_tpmode','tpMode',String],['s_minrr','minRR',Number],['s_swing','swing',Number],['s_trend','trend',String],['s_ema','ema',Number],['s_htfema','htfEma',Number],
   ['s_usehtf','useHtf',v=>v==='1'],['s_tol','tol',Number],['s_maxr','maxRetest',Number],['s_rej','rej',v=>v==='1'],
   ['s_sl','slAtr',Number],['s_rr','rr',Number],['s_fresh','fresh',Number],['s_closed','closed',v=>v==='1']];
 $('settingsBtn').onclick = () => {
   for (const [id,k] of F){ const v = S.p[k]; $(id).value = typeof v === 'boolean' ? (v?'1':'0') : v; }
   $('s_tdkey').value = S.tdkey;
+  $('ai_key').value = (S.ai && S.ai.key) || ''; $('ai_effort').value = (S.ai && S.ai.effort) || 'low';
   $('s_tdkey').placeholder = CFG.twelveDataKey ? 'Built into this app (leave empty to use it)' : '';
   $('cfgState').innerHTML = CFG.twelveDataKey || (CFG.telegram && CFG.telegram.botToken)
     ? `<span class="good">✓</span> Built into this app: ${[CFG.twelveDataKey ? 'Twelve Data key' : '', CFG.telegram && CFG.telegram.botToken ? 'Telegram bot' : ''].filter(Boolean).join(' + ')}. A key typed here overrides it on this device only.`
@@ -2874,7 +3138,7 @@ $('cfg_make').onclick = () => {
   if (!key){ toast('Paste your Twelve Data key in the field above first.'); return; }
   const cfg = {twelveDataKey: key, defaultSource: 'twelvedata'};
   if ($('cfg_what').value === 'all' && tgToken()) cfg.telegram = {botToken: tgToken(), chat: tgChat()};
-  const text = `// Built-in keys for the TPC 5M Scanner. Upload this file next to index.html.\n// Anyone who opens the site can read these keys. Delete this file to remove them.\nwindow.SMC_CONFIG = ${JSON.stringify(cfg, null, 2)};\n`;
+  const text = `// Built-in keys for the S/R Breakout Scanner. Upload this file next to index.html.\n// Anyone who opens the site can read these keys. Delete this file to remove them.\nwindow.SMC_CONFIG = ${JSON.stringify(cfg, null, 2)};\n`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], {type:'text/javascript'}));
   a.download = 'config.js'; document.body.appendChild(a); a.click();
@@ -2885,6 +3149,7 @@ $('closeSettings').onclick = () => $('settings').close();
 $('saveSettings').onclick = () => {
   for (const [id,k,conv] of F) S.p[k] = conv($(id).value);
   S.tdkey = $('s_tdkey').value.trim();
+  S.ai = {...(S.ai || {}), key: $('ai_key').value.trim(), effort: $('ai_effort').value === 'medium' ? 'medium' : 'low'};
   S.p.req = CONF_KEYS.filter(k => $('rq_' + k).checked);
   readTgForm();
   const lines = v => v.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
@@ -2893,6 +3158,210 @@ $('saveSettings').onclick = () => {
   renderHeader(); scanCurrent();
 };
 $('notifyBtn').onclick = enableNotifications;
+
+// ======================= Ask the market =======================
+// Built-in answers read the scanner's own analysis (no AI, no cost). "Claude AI" sends the same facts to Anthropic
+// with the user's own API key, which stays on this device.
+const ASK_ALIAS = [[/\bgold\b|\bxau/i, 'XAU/USD'], [/\bsilver\b|\bxag/i, 'XAG/USD'], [/\bdow\b|\bus ?30\b|\bdj ?30\b|\bwall ?street\b/i, 'US30 mini'],
+  [/\bnas(daq)?\b|\bnas ?100\b|\bus ?100\b/i, 'NAS100'], [/\bs&p\b|\bspx\b|\bsp ?500\b|\bus ?500\b/i, 'SPX500'], [/\beuro\b|\beur ?\/? ?usd\b|\bfiber\b/i, 'EUR/USD'],
+  [/\bcable\b|\bpound\b|\bgbp ?\/? ?usd\b/i, 'GBP/USD'], [/\byen\b|\busd ?\/? ?jpy\b/i, 'USD/JPY'], [/\bbitcoin\b|\bbtc\b/i, 'BTC/USD'], [/\beth(ereum)?\b/i, 'ETH/USD']];
+function askSymbol(q){
+  const norm = x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, ''), Q = ' ' + norm(q) + ' ';
+  for (const src of ['twelvedata', 'binance', 'demo']) for (const sym of (S.wl[src] || [])){
+    const n = norm(sym); if (n.length >= 4 && Q.includes(n)) return {source: S.source === 'demo' ? 'demo' : src, sym};
+  }
+  for (const [re, sym] of ASK_ALIAS) if (re.test(q)){
+    const src = S.source === 'demo' ? 'demo' : sourceFor(sym) || 'twelvedata';
+    if (src === 'demo') return null;                               // demo data has no gold/dow: answer about the open chart
+    if (src === 'binance' || S.source === 'binance'){ const b = sym.replace('/USD', 'USDT').replace('/', ''); return {source:'binance', sym: /USDT$/.test(b) ? b : sym}; }
+    return {source:'twelvedata', sym};
+  }
+  return null;
+}
+async function askData(t){
+  const src = t ? t.source : S.source, sym = t ? t.sym : curSymbol();
+  if (src === S.source && sym === curSymbol() && LAST_DRAW) return {sym, r: LAST_DRAW.r};
+  const x = wlResults[[src, sym, S.tf, S.htf].join('|')];
+  if (x && x.r) return {sym, r: x.r};
+  const {r} = await scanSymbol(src, sym, S.tf, S.htf);
+  return {sym, r};
+}
+// Today's clock time `h:m` in time zone `tz`, as a Date (shown in the phone's own time)
+function zoneTime(h, m, tz){
+  const now = new Date(), f = new Intl.DateTimeFormat('en-US', {timeZone:tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false});
+  const p = {}; for (const x of f.formatToParts(now)) p[x.type] = x.value;
+  let g = Date.UTC(+p.year, +p.month - 1, +p.day, h, m);
+  for (let k = 0; k < 2; k++){ const q = {}; for (const x of f.formatToParts(new Date(g))) q[x.type] = x.value;
+    const seen = Date.UTC(+q.year, +q.month - 1, +q.day, +q.hour % 24, +q.minute); g += Date.UTC(+p.year, +p.month - 1, +p.day, h, m) - seen; }
+  return new Date(g);
+}
+const hm = d => d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+function askWindows(sym){
+  let L = [], ny = [];
+  try {
+    L = [zoneTime(8, 0, 'Europe/London'), zoneTime(11, 0, 'Europe/London')];
+    ny = [zoneTime(9, 30, 'America/New_York'), zoneTime(11, 30, 'America/New_York')];
+  } catch(e){ return null; }
+  const isIdx = !!idxOf(String(sym).toUpperCase().replace(/[^A-Z0-9]/g, ''));
+  const list = isIdx ? [{name:'New York open', a:ny[0], b:ny[1], why:'index futures move most in the first two hours of the cash session'}]
+    : [{name:'London open', a:L[0], b:L[1], why:'the day\'s first big volume; levels break cleanly'}, {name:'New York open', a:ny[0], b:ny[1], why:'second wave of volume, often the London–New York overlap'}];
+  const now = Date.now();
+  return list.map(w => ({...w, live: now >= +w.a && now < +w.b, done: now >= +w.b}));
+}
+const tfWord = d => d === 1 ? 'up' : d === -1 ? 'down' : 'flat';
+function askFacts(sym, r){
+  const p = r.plan, g = r.srb, nn = nextNews(sym), w = askWindows(sym) || [];
+  return {
+    symbol: sym, chart_timeframe: S.tf, strategy: S.p.strategy, price: r.price, local_time: new Date().toString(),
+    timeframes: g ? {h4: tfWord(g.tf.h4), h1: tfWord(g.tf.h1), m15: tfWord(g.tf.m15), go: g.go ? (g.go === 1 ? 'GO BUY' : 'GO SELL') : 'NO GO'} : {trend: tfWord(r.trendDir)},
+    setup: p ? {type: p.type, side: p.dir === 1 ? 'buy' : 'sell', kind: p.sub || p.kind, entry: p.entry, stop_loss: p.sl, take_profits: p.tps, trigger: p.trigger,
+      strength_pct: p.strength, strength_if_chased_now: p.now && p.type !== 'watch' ? p.now.score : null, strength_reasons: (p.parts || []).map(x => `${x.v >= 0 ? '+' : ''}${x.v} ${x.name}`),
+      blocked_by: p.htfOk ? null : (p.gates || []).filter(x => x.ok === false).map(x => x.name)} : null,
+    levels: g ? (g.zones || []).map(z => ({side: z.side, low: z.lo, high: z.hi, tf: z.tf, touches: z.touches})) : null,
+    track_record: {setups: r.stats.trades, win_rate: r.stats.winRate, avg_R: r.stats.avgR, reached_alert_RR: r.stats.rrRate, strength_bands: r.stats.bands || null},
+    next_news: nn ? {time: new Date(nn.t).toString(), currency: nn.cur, title: nn.title} : null,
+    entry_windows_local: w.map(x => ({name: x.name, from: hm(x.a), to: hm(x.b), now_open: x.live, finished_today: x.done})),
+  };
+}
+const askLevelsText = r => {
+  const z = (r.srb && r.srb.zones) || [];
+  const res = z.filter(x => x.side === 'resistance').sort((a, b) => a.lo - b.lo).slice(0, 2), sup = z.filter(x => x.side === 'support').sort((a, b) => b.hi - a.hi).slice(0, 2);
+  if (!z.length) return '<p>No support or resistance level close to price right now.</p>';
+  const li = x => `<li>${fmt(x.lo)} – ${fmt(x.hi)} <span class="muted">(${x.tf}, touched ${x.touches}×)</span></li>`;
+  return `${res.length ? `<p><b class="bad">Resistance above</b></p><ul>${res.map(li).join('')}</ul>` : ''}${sup.length ? `<p><b class="good">Support below</b></p><ul>${sup.map(li).join('')}</ul>` : ''}`;
+};
+function askPlanText(r){
+  const p = r.plan; if (!p) return '';
+  const side = p.dir === 1 ? 'Buy' : 'Sell', sc = p.now && p.type !== 'watch' ? p.now.score : p.strength;
+  const tps = (p.tps || []).map((v, k) => `TP${k+1} ${fmt(v)}`).join(' · ');
+  const head = p.type === 'active' ? `<b>${side} trade is running</b> from ${fmt(p.entry)}.`
+    : p.type === 'watch' ? `<b>Not yet.</b> Wait for a ${S.tf} close ${p.dir === 1 ? 'above' : 'below'} ${fmt(p.trigger)}, then ${side.toLowerCase()} the pull-back at ${fmt(p.entry)}.`
+    : `<b>${side} limit at ${fmt(p.entry)}</b>${p.sub ? ` (${esc(p.sub)})` : ''}.`;
+  return `<p>${head}</p><p>Stop loss <b>${fmt(p.sl)}</b> · ${tps}</p>${p.strength != null ? `<p>Strength <b>${p.strength}%</b> (${SRB_GRADE(p.strength)})${p.now && p.type !== 'watch' && p.now.score !== p.strength ? ` · if you chase it now: <b class="${sc >= 60 ? 'good' : 'bad'}">${sc}%</b>` : ''}</p>` : ''}${p.htfOk ? '' : `<p class="bad">Blocked by ${esc((p.gates || []).filter(x => x.ok === false).map(x => x.name).join(', ') || 'the higher timeframe')}.</p>`}`;
+}
+function askTimeText(sym, r){
+  const w = askWindows(sym), p = r.plan, nn = nextNews(sym), out = [];
+  if (p && p.type === 'limit') out.push(`<p><b>For this setup:</b> the entry is when price reaches <b>${fmt(p.entry)}</b> — let the limit order wait there. Don't chase it.</p>`);
+  else if (p && p.type === 'watch') out.push(`<p><b>For this setup:</b> only after a ${S.tf} candle <b>closes</b> ${p.dir === 1 ? 'above' : 'below'} ${fmt(p.trigger)}, then on the pull-back to ${fmt(p.entry)}.</p>`);
+  else if (p && p.type === 'active') out.push('<p>The trade is already running. Entering late lowers the odds — check the “if you enter now” score.</p>');
+  else out.push(`<p><b>Right now:</b> no entry. ${r.srb && !r.srb.go ? '4H, 1H and 15M do not agree yet.' : 'Waiting for price to reach a level.'}</p>`);
+  if (w) out.push(`<p><b>Best hours</b> (your phone's time):</p><ul>${w.map(x => `<li>${x.name}: <b>${hm(x.a)} – ${hm(x.b)}</b>${x.live ? ' <span class="good">· open now</span>' : x.done ? ' <span class="muted">· done for today</span>' : ''} <span class="muted">— ${x.why}</span></li>`).join('')}</ul>`);
+  if (nn) out.push(`<p>⚠ News: <b>${esc(nn.cur)} ${esc(nn.title)}</b> at ${hm(new Date(nn.t))}. Stay out ${S.p.newsBefore || 30} minutes before and after.</p>`);
+  out.push('<p class="muted">Avoid the Asian session lull and the last hour before the New York close: breakouts there often fail.</p>');
+  return out.join('');
+}
+function askSummary(sym, r){
+  const g = r.srb, p = r.plan, out = [];
+  out.push(`<p><b>${esc(sym)}</b> at <b>${fmt(r.price)}</b> on ${S.tf}.</p>`);
+  if (g){
+    out.push(`<p>4H ${tfArrow(g.tf.h4)} · 1H ${tfArrow(g.tf.h1)} · 15M ${tfArrow(g.tf.m15)} → ${g.go ? `<b class="${g.go === 1 ? 'good' : 'bad'}">GO ${g.go === 1 ? 'BUY' : 'SELL'}</b>: all three timeframes point ${g.go === 1 ? 'up' : 'down'}.` : '<b>NO GO</b>: the timeframes disagree, so the market is undecided. Sit on your hands.'}</p>`);
+  } else out.push(`<p>Trend on ${S.tf}: <b>${tfWord(r.trendDir)}</b>.</p>`);
+  out.push(askPlanText(r) || '<p>No trade setup right now.</p>');
+  if (g) out.push(askLevelsText(r));
+  const nn = nextNews(sym); if (nn) out.push(`<p>⚠ Next news: ${esc(nn.cur)} ${esc(nn.title)} at ${hm(new Date(nn.t))}.</p>`);
+  return out.join('');
+}
+function askBestPair(){
+  const rows = [];
+  for (const k in wlResults){ const [src, sym, tf] = k.split('|'); const x = wlResults[k];
+    if (src !== S.source || tf !== S.tf || !x.r || !x.r.plan || !x.r.plan.htfOk) continue;
+    const p = x.r.plan; rows.push({sym, p, sc: p.now && p.type !== 'watch' ? p.now.score : p.strength != null ? p.strength : 0}); }
+  if (LAST_DRAW && LAST_DRAW.r.plan && LAST_DRAW.r.plan.htfOk && !rows.some(x => x.sym === curSymbol())){ const p = LAST_DRAW.r.plan; rows.push({sym: curSymbol(), p, sc: p.now && p.type !== 'watch' ? p.now.score : p.strength || 0}); }
+  if (!rows.length) return `<p>Nothing in your scanned list has a setup that passes the rules.${Object.keys(wlResults).length ? '' : ' Tap <b>Scan all</b> on the Scanner tab first so I can compare pairs.'}</p>`;
+  rows.sort((a, b) => b.sc - a.sc);
+  return `<p>Best setups from the last watchlist scan:</p><ul>${rows.slice(0, 5).map(x => `<li><b>${esc(x.sym)}</b> — ${x.p.dir === 1 ? 'buy' : 'sell'} ${x.p.type === 'watch' ? 'after the break of ' + fmt(x.p.trigger) : fmt(x.p.entry)} · SL ${fmt(x.p.sl)} · <b>${x.sc}%</b></li>`).join('')}</ul>`;
+}
+function askBuilt(q, sym, r){
+  const t = q.toLowerCase();
+  if (/best (pair|market|setup)|which (pair|market|one)|strongest|top setup/.test(t)) return askBestPair();
+  if (/news|event|cpi|nfp|fomc|data release/.test(t)) { const nt = newsToday(sym), nn = nextNews(sym);
+    return nt || nn ? `${nn ? `<p>Next: <b>${esc(nn.cur)} ${esc(nn.title)}</b> at ${hm(new Date(nn.t))}.</p>` : ''}${nt}` : `<p>No high-impact news for ${esc(sym)} left today${NEWS.events.length ? '' : ' (the news calendar could not be loaded)'}.</p>`; }
+  if (/when|what time|best time|session|hour/.test(t)) return askTimeText(sym, r);
+  if (/support|resist|level|zone/.test(t)) return askLevelsText(r);
+  if (/\btp\b|\bsl\b|stop|target|take profit|entry|enter/.test(t)) return askPlanText(r) || `<p>No setup on ${esc(sym)} right now, so there is no entry, TP or SL to give.</p>${askTimeText(sym, r)}`;
+  if (/buy|sell|long|short|should i|trade/.test(t)) return askSummary(sym, r);
+  return askSummary(sym, r);
+}
+// ---- Claude AI answers (optional, user's own key, stored on this device only) ----
+const AI_SDK = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.15.0/+esm';
+let aiMod = null;
+const ASK_HIST = [];
+const AI_SYSTEM = `You are the market assistant inside a trading scanner app. The user trades support/resistance breakouts and only takes a trade when the 4H, 1H and 15M trends agree ("GO").
+Each question comes with a JSON snapshot from the scanner: prices, trend per timeframe, the current setup with entry, stop loss, take profits and a strength score, nearby levels, the past track record, upcoming news and the best entry windows in the user's local time.
+Answer from that snapshot. Be short and plain: 2-6 sentences or a few bullets, numbers from the snapshot, no jargon without a one-line explanation.
+The strength % is a rule-based score, not a probability or a promise; say so if the user treats it as a guarantee. If the snapshot does not contain what is asked, say what is missing instead of guessing prices.
+You are not a financial adviser; do not tell the user how much money to risk beyond what the snapshot shows.`;
+const mdLite = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
+async function askAI(q, sym, r, bubble){
+  const key = (S.ai && S.ai.key) || '';
+  if (!key) return '<p>Add your Anthropic API key in <b>Settings → Ask the market</b> to use Claude AI answers, or switch to <b>Built-in answers</b>.</p>';
+  if (!aiMod) aiMod = await import(AI_SDK);
+  const Anthropic = aiMod.default || aiMod.Anthropic;
+  const client = new Anthropic({apiKey: key, dangerouslyAllowBrowser: true});
+  const facts = askFacts(sym, r);
+  const messages = [...ASK_HIST.slice(-10), {role:'user', content: `Scanner snapshot:\n${JSON.stringify(facts)}\n\nQuestion: ${q}`}];
+  let text = '';
+  try {
+    const stream = client.beta.messages.stream({
+      model: 'claude-opus-5-5', max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      output_config: {effort: S.ai.effort === 'medium' ? 'medium' : 'low'},
+      system: AI_SYSTEM, messages,
+    });
+    for await (const ev of stream){
+      if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta'){ text += ev.delta.text; bubble.innerHTML = mdLite(text); scrollAsk(); }
+    }
+    const msg = await stream.finalMessage();
+    if (msg.stop_reason === 'refusal') return '<p>Claude declined to answer that one. Try asking it a different way, or use Built-in answers.</p>';
+    text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('') || text;
+    ASK_HIST.push({role:'user', content: `(about ${sym}) ${q}`}, {role:'assistant', content: text});
+    while (ASK_HIST.length > 10) ASK_HIST.shift();
+    return mdLite(text);
+  } catch(e){
+    const A = Anthropic;
+    if (A.AuthenticationError && e instanceof A.AuthenticationError) return '<p class="bad">The Anthropic API key was rejected. Check it in Settings.</p>';
+    if (A.RateLimitError && e instanceof A.RateLimitError) return '<p class="bad">Too many questions at once (rate limit). Wait a minute and try again.</p>';
+    if (A.APIError && e instanceof A.APIError) return `<p class="bad">Claude AI error ${e.status || ''}: ${esc(e.message || '')}</p>`;
+    throw e;
+  }
+}
+function scrollAsk(){ const l = $('askLog'); l.scrollTop = l.scrollHeight; }
+function askBubble(cls, html){ const d = document.createElement('div'); d.className = cls; d.innerHTML = html; $('askLog').appendChild(d); scrollAsk(); return d; }
+let askBusy = false;
+async function ask(q){
+  q = String(q || '').trim(); if (!q || askBusy) return;
+  askBusy = true; $('askIn').value = '';
+  askBubble('q', esc(q));
+  const a = askBubble('a', '<span class="muted">Reading the chart…</span>');
+  const useAI = $('askMode').value === 'ai';
+  try {
+    const target = askSymbol(q);
+    const {sym, r} = await askData(target);
+    if (!target && S.source === 'demo' && ASK_ALIAS.some(([re]) => re.test(q))) a.dataset.note = 'Demo data has no real pairs, so this answer is about the open chart. Switch the data source to Twelve Data for gold, the Dow and others.';
+    if (!r) throw new Error('No chart data yet. Tap Scan first.');
+    const html = useAI ? await askAI(q, sym, r, a) : askBuilt(q, sym, r);
+    a.innerHTML = html + (a.dataset.note ? `<p class="muted">${esc(a.dataset.note)}</p>` : '') + `<span class="src">${esc(sym)} · ${S.tf} · ${useAI ? 'Claude AI, from the scanner\'s data' : 'scanner rules'} · not financial advice</span>`;
+  } catch(e){
+    a.innerHTML = `<p class="bad">${esc(e.message || String(e))}</p>`;
+  }
+  askBusy = false; scrollAsk();
+}
+$('askForm').onsubmit = e => { e.preventDefault(); ask($('askIn').value); };
+$('askChips').onclick = e => { const b = e.target.closest('button'); if (b) ask(b.textContent); };
+$('askMode').value = S.ai && S.ai.on ? 'ai' : 'built';
+const askNoteText = () => { $('askNote').textContent = $('askMode').value === 'ai'
+  ? 'Claude AI answers use your own Anthropic key (Settings), billed to your Anthropic account. The key stays on this phone. Not financial advice.'
+  : 'Answers come from the scanner\'s own reading of the chart. Free, no AI. Not financial advice.'; };
+$('askMode').onchange = () => { S.ai = {...(S.ai || {}), on: $('askMode').value === 'ai'}; save(); askNoteText(); };
+askNoteText();
+askBubble('a', '<p>Ask me what the market is saying, when to enter, where support and resistance are, or name a pair (“what is gold saying?”). I answer from the scanner\'s 4H · 1H · 15M reading.</p>');
+
+// ---- Install as an app (Android Chrome shows a real install prompt) ----
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').style.display = ''; });
+addEventListener('appinstalled', () => { installEvt = null; $('installBtn').style.display = 'none'; toast('Installed. Open it from your home screen.'); });
+$('installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch(e){} installEvt = null; $('installBtn').style.display = 'none'; };
+if (matchMedia('(display-mode: standalone)').matches) $('installTip').textContent = 'Running as an installed app.';
 
 // ======================= Multi-timeframe trend =======================
 // Trend on every timeframe from 1D down to 5m (plus the chart and HTF timeframes), with the strategy's own trend rule.
@@ -3116,12 +3585,12 @@ function shareButtons(what){
 }
 // Normalised trade description from a forecast plan or from a fired signal
 function fromPlan(p){
-  return {dir:p.dir, entry:p.entry, sl:p.sl, tps:p.tps || [p.tp], kind: p.kind === 'tpc' ? 'Take Profit Carlos · FVG fill' : p.kind === 'orb' ? 'Opening-range breakout' : p.kind === 'sr' ? 'Support & resistance' : p.kind === 'vp' ? 'Volume profile retest' : p.kind === 'sd' ? 'Supply & demand zone' : p.choch ? 'SMC CHoCH' : 'SMC BOS + retest',
+  return {dir:p.dir, entry:p.entry, sl:p.sl, tps:p.tps || [p.tp], kind: p.kind === 'srb' ? `S/R ${p.sub || 'breakout'} · strength ${p.strength}%` : p.kind === 'tpc' ? 'Take Profit Carlos · FVG fill' : p.kind === 'orb' ? 'Opening-range breakout' : p.kind === 'sr' ? 'Support & resistance' : p.kind === 'vp' ? 'Volume profile retest' : p.kind === 'sd' ? 'Supply & demand zone' : p.choch ? 'SMC CHoCH' : 'SMC BOS + retest',
     state: p.type === 'active' ? 'Running' : p.type === 'limit' ? 'Limit order (wait for the retest)' : 'Pending: only if structure breaks',
     trigger: p.trigger, gates: p.gates, trail: p.tps && p.tps.trail, hits: p.hits || 0};
 }
 function fromSignal(s){
-  return {dir:s.dir, entry:s.entry, sl:s.sl, tps:s.tps || [s.tp], kind: s.kind === 'SMC' ? 'SMC BOS + retest' : s.kind === 'TPC' ? 'Take Profit Carlos · FVG fill' : s.kind === 'ORB' ? 'Opening-range breakout' : s.kind,
+  return {dir:s.dir, entry:s.entry, sl:s.sl, tps:s.tps || [s.tp], kind: s.kind === 'SMC' ? 'SMC BOS + retest' : s.kind === 'SRB' ? `S/R ${s.sub} · strength ${s.score}%` : s.kind === 'TPC' ? 'Take Profit Carlos · FVG fill' : s.kind === 'ORB' ? 'Opening-range breakout' : s.kind,
     state:'Market entry', conf:s.conf, score:s.score, t:s.t, trail: s.tps && s.tps.trail, hits: s.hits || 0};
 }
 function signalLines(sym, tf, x){
@@ -3140,6 +3609,7 @@ function signalLines(sym, tf, x){
   if (S.p.tpMulti) L.push(`Plan: close ${S.p.split} at TP1/TP2/TP3${S.p.be ? ', stop to entry after TP1' : ''}`);
   if (x.conf){ const c = CONF_KEYS.filter(k => x.conf[k]).map(k => CONF_LABEL[k]); if (c.length) L.push(`Confluence: ${c.join(', ')} (${x.score}/6)`); }
   const lastR = LAST_DRAW && curSymbol() === sym ? LAST_DRAW.r : null;
+  if (lastR && lastR.srb) L.push(`Timeframes 4H ${lastR.srb.tf.h4 === 1 ? '▲' : lastR.srb.tf.h4 === -1 ? '▼' : '–'} 1H ${lastR.srb.tf.h1 === 1 ? '▲' : lastR.srb.tf.h1 === -1 ? '▼' : '–'} 15M ${lastR.srb.tf.m15 === 1 ? '▲' : lastR.srb.tf.m15 === -1 ? '▼' : '–'} · ${lastR.srb.go ? 'GO' : 'NO GO'}`);
   if (lastR && lastR.tm) L.push(`Time Machine: TP2 first ${pct(lastR.tm.tgt)} · stop first ${pct(lastR.tm.stop)} · open ${pct(lastR.tm.open)} (${lastR.tm.verdict})`);
   const check = lastR ? riskCheck(lastR, x, sym) : null;
   if (check) L.push(`Risk check: ${check.pass ? 'PASS ✅' : 'BLOCK ⛔ ' + check.why}`);
@@ -3216,7 +3686,7 @@ $('t_find').onclick = async () => {
   } catch(e){ toast('Telegram: ' + e.message); }
 };
 $('t_test').onclick = () => { readTgForm(); if (!tgToken() || !tgChat()){ toast('Add the bot token and the group first.'); return; }
-  tgSend(['✅ TPC 5M Scanner connected', 'Signals from the app will appear here.'], false); };
+  tgSend(['✅ S/R Breakout Scanner connected', 'Signals from the app will appear here.'], false); };
 
 // ======================= News filter =======================
 // High-impact events from a free public economic calendar (this week only), refreshed hourly.
