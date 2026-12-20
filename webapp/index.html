@@ -792,6 +792,7 @@ function sourceFor(sym){
   if (s.includes('/')) return 'twelvedata';                       // EUR/USD, XAU/USD, BTC/USD
   if (/^DEMO/.test(s)) return 'demo';
   if (idxOf(s)) return 'twelvedata';                               // US30, NAS100, SPX500 …
+  if (/^(BTC|ETH|SOL|XRP|BNB|LTC|DOGE|ADA|DOT|AVAX|LINK|TRX|MATIC)USD$/.test(s)) return 'twelvedata';   // BTCUSD as brokers write it → BTC/USD
   if (/(USDT|USDC|BUSD|FDUSD|BTC|ETH|BNB)$/.test(s) && s.length > 5) return 'binance';
   if (/^(XAU|XAG|EUR|GBP|USD|AUD|NZD|CAD|CHF|JPY)[A-Z]{3}$/.test(s)) return 'twelvedata';   // EURUSD, XAUUSD typed without the slash
   return null;
@@ -3061,9 +3062,10 @@ $('source').onchange = e => { S.source = e.target.value; save(); renderHeader();
 $('symbol').onchange = e => {
   let sym = e.target.value.trim();
   const want = sourceFor(sym);
+  if (want === 'twelvedata' && !sym.includes('/') && !idxOf(sym)) sym = sym.toUpperCase().replace(/^([A-Z]{3,5})(USD)$|^([A-Z]{3})([A-Z]{3})$/, (m, a, b, c, d) => a ? `${a}/${b}` : `${c}/${d}`);
+  e.target.value = sym;
   if (want && want !== S.source){
     // the symbol belongs to another data source: switch to it instead of asking the wrong server
-    if (want === 'twelvedata' && !sym.includes('/')) sym = sym.toUpperCase().replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2');
     S.source = want; S.symbol[want] = sym; save(); renderHeader();
     toast(`${sym}: switched to ${want === 'twelvedata' ? 'Forex / Gold (Twelve Data)' : want === 'binance' ? 'Crypto (Binance)' : 'Demo data'}${want === 'twelvedata' && !tdKey() ? '. Add your Twelve Data key in Settings.' : '.'}`);
   } else { S.symbol[S.source] = sym; save(); }
